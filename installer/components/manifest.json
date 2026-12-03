@@ -1,0 +1,26 @@
+{
+  "comment": "Component source archives for the installer payload. .fb2k-component is a zip — CI downloads by url+sha256 instead of committing binaries. openhacks_mod is our custom build (_build/).",
+  "components": [
+    {
+      "name": "foo_ui_columns",
+      "version": "3.7.1",
+      "file": "foo_ui_columns-3.7.1.x86-x64.fb2k-component",
+      "url": "https://github.com/reupen/columns_ui/releases (pick matching .fb2k-component asset)",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "name": "foo_spider_monkey_panel",
+      "version": "1.7.26.5.1",
+      "file": "foo_spider_monkey_panel-1.7.26.5.1.fb2k-component",
+      "url": "https://foobar2000.org/components/view/foo_spider_monkey_panel",
+      "license": "permissive + MPL-2.0 (mozjs)"
+    },
+    {
+      "name": "foo_openhacks_mod",
+      "version": "0.1.5.6+ex3",
+      "file": "foo_openhacks_mod.fb2k-component",
+      "url": "local build: _build/foo_openhacks_mod — see _build/README.md",
+      "license": "verify upstream (simear2004/foo_openhacks_mod)"
+    }
+  ]
+}

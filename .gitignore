@@ -1,0 +1,15 @@
+# Portable fb2k install — binaries and runtime, not for the repo
+_portable/
+
+# Component archives are committed — needed for fresh-install reproducibility
+
+# Reference WMP skin — third-party art (Xthree.net), keep out of public repo
+_XIII WMP/
+_build/
+
+# Installer staging + output
+installer/payload/
+installer/out/
+
+# Component source archives — fetched by CI via installer/components/manifest.json
+installer/components/*.fb2k-component
