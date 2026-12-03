@@ -1020,7 +1020,7 @@ function hiFetch(name) {
         const cf = hiCacheFile(name);
         if (utils.FileExists(cf)) {
             const j = JSON.parse(utils.ReadTextFile(cf, 65001));
-            if (j && j.v === 3 && Date.now() - (j.ts || 0) < BIO_TTL) { hiApply(j, seq); return; }
+            if (j && j.v === 3 && j.bio && Date.now() - (j.ts || 0) < BIO_TTL) { hiApply(j, seq); return; }
         }
     } catch (e) {}
     // keyless chain: Last.fm artist.getInfo went Pro-only upstream (error 33)
@@ -1040,29 +1040,33 @@ function hiFetch(name) {
     });
     hiFetchWiki(name, info, done);
 }
-function hiFetchWiki(name, info, done, wl) {
-    // one-shot search -> intro extract; wikidata description guards against
-    // wrong-entity hits on ambiguous names (film/game sharing the artist name)
-    wl = wl || 'en'; // english-only for now - localized bio is a TODO item
-    httpGetJson('https://' + wl + '.wikipedia.org/w/api.php?action=query&format=json' +
+function hiFetchWiki(name, info, done) {
+    // one-shot search -> intro extract. Top-3 candidates ranked by search
+    // index: pick the first MUSICAL one (wikidata description) so a band
+    // sharing its name with a swimsuit/city/film still resolves correctly;
+    // an undescribed article is only trusted at rank 1. en-only for now -
+    // localized bio via wikidata sitelinks is a TODO item
+    httpGetJson('https://en.wikipedia.org/w/api.php?action=query&format=json' +
         '&prop=extracts%7Cdescription&exintro=1&explaintext=1&redirects=1' +
-        '&generator=search&gsrlimit=1&gsrsearch=' + encodeURIComponent(name), j => {
-        const pages = j && j.query && j.query.pages;
-        const p = pages && pages[Object.keys(pages)[0]];
-        if (p && p.extract) {
-            const desc = (p.description || '').toLowerCase();
-            if (!desc || /band|musician|singer|rapper|\bdj\b|group|duo|orchestr|composer|vocalist|guitarist|drummer|rock|pop|jazz|metal|punk|hip hop|soul|blues|folk|country|techno|electronic|групп|музыкант|певец|певица|рэпер|хип-хоп|композитор|вокалист|гитарист|барабанщик|оркестр|дуэт|рок|поп|джаз|метал|панк|соул|блюз|фолк|кантри|техно/.test(desc))
-                info.bio = p.extract.replace(/\n{3,}/g, '\n\n').trim();
-        } else if (wl !== 'en') {
-            hiFetchWiki(name, info, done, 'en'); // non-en wiki lacks the article
-            return;
+        '&generator=search&gsrlimit=3&gsrsearch=' + encodeURIComponent(name), j2 => {
+        const pages = j2 && j2.query && j2.query.pages;
+        const list = pages ? Object.keys(pages).map(k => pages[k]) : [];
+        list.sort((a, b) => (a.index || 99) - (b.index || 99));
+        const MUSICAL = /band|musician|singer|rapper|\bdj\b|group|duo|orchestr|composer|vocalist|guitarist|drummer|rock|pop|jazz|metal|punk|hip hop|soul|blues|folk|country|techno|electronic/;
+        for (const pg of list) {
+            if (!pg.extract) continue;
+            const desc = (pg.description || '').toLowerCase();
+            if (MUSICAL.test(desc) || (!desc && pg === list[0])) {
+                info.bio = pg.extract.replace(/\n{3,}/g, '\n\n').trim();
+                break;
+            }
         }
         done();
     });
 }
 function hiStore(info, name, src, seq) {
     info.src = src; info.ts = Date.now(); info.v = 3;
-    if (hiEnsureCacheDir())
+    if (info.bio && hiEnsureCacheDir())
         try { utils.WriteTextFile(hiCacheFile(name), JSON.stringify(info), false); } catch (e) {}
     hiApply(info, seq);
 }
