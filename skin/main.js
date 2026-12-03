@@ -322,8 +322,6 @@ function on_notify_data(name, info) {
         if (view === 'radio' && !dirGenre && !dirList.length)
             dirFetch(null); // refetch even if a previous 'loading' state got stuck
         window.Repaint();
-    } else if (name === 'ex3.lang') {
-        window.Reload();
     } else if (name === 'ex3.accentDyn') {
         accentDyn = info | 0;
         window.Repaint();
@@ -1352,7 +1350,7 @@ const ABOUT_PHRASES = [ // usage tips, rotated on each stop: {title, desc}
     { t: 'Seek by %', d: 'Seek back/ahead 5% and 10% are bindable commands in Preferences > Keyboard Shortcuts.' },
     { t: 'EQ presets', d: 'Save your curve to slots 1-7 on the Save tab, recall from Load; 7 Fixed factory presets.' },
     { t: 'EQ animation', d: 'Switching presets animates bands to their new positions; Spline mode drags neighbors along.' },
-    { t: 'Languages', d: 'Rail middle-click > switches UI tooltips language.' },
+    { t: 'Languages', d: 'UI language follows the OS — the installer writes it to the profile; unsupported languages fall back to English.' },
     { t: 'Playlist', d: 'Click the playlist name to rename; the chevron switches Library/Playlists; middle-click a track for queue and sort.' },
 ];
 const ABOUT_TIP = 'Enjoying the UI? A small tip helps keep updates moving.';
@@ -2761,10 +2759,6 @@ function on_mouse_mbtn_up(x, y) { // rbtn is eaten by SMP's own panel menu
     m.AppendMenuItem(0, 2, L('menu.console'));
     m.AppendMenuItem(0, 5, 'Always on top');
     if (fb.AlwaysOnTop) m.CheckMenuItem(5, true);
-    m.AppendMenuSeparator();
-    m.AppendMenuItem(0, 3, 'English');
-    m.AppendMenuItem(0, 4, 'Русский');
-    if (lang === 'en') m.CheckMenuItem(3, true); else if (lang === 'ru') m.CheckMenuItem(4, true);
     const id = m.TrackPopupMenu(x, y);
     if (id === 1) fb.ShowPreferences();
     else if (id === 2) fb.RunMainMenuCommand('View/Console');
@@ -2772,13 +2766,6 @@ function on_mouse_mbtn_up(x, y) { // rbtn is eaten by SMP's own panel menu
         fb.AlwaysOnTop = !fb.AlwaysOnTop;
         window.SetProperty('ex3.ontop', fb.AlwaysOnTop ? 1 : 0);
     }
-    else if (id === 3 || id === 4) setLang(id === 3 ? 'en' : 'ru');
-}
-function setLang(code) {
-    if (code === lang) return;
-    try { utils.WriteTextFile(fb.ProfilePath + 'ex3_lang.txt', code, false); } catch (e) {}
-    if (HAS_RAIL) notify('ex3.lang', code); // all panels reload to pick it up
-    window.Reload();
 }
 function on_mouse_lbtn_dblclk(x, y) {
     if (!HAS_MAIN) return;

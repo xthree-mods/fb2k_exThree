@@ -1,5 +1,24 @@
 # TODO
 
+## Full localization (all Windows languages)
+
+Design is in place: installer writes the OS UI language as ISO 639-1
+(primary LANGID table in ex3.iss) into `profile\ex3_lang.txt`; skin loads
+`strings.json[lang]`, falls back to en per-key. What is missing:
+
+- **Coverage**: strings.json currently has en + ru, tooltips/menu keys only.
+  Inventory ALL user-visible strings (sidebar items, buttons, status bar,
+  about/tips block, playlist/radio/EQ labels, sort menu, queue messages)
+  and move them into strings.json keys.
+- **Translations**: add languages Windows supports — at minimum the top
+  tier: de, fr, es, it, pt, nl, pl, uk, ja, ko, zh, tr, cs, sv.
+- **Testing matrix**: per language — write the code into `ex3_lang.txt`,
+  reload, verify: no clipped/overflowing strings in rail tooltips (widths!),
+  sidebar items, status bar marquee, CJK rendering in the bundled fonts
+  (may need font fallback for ja/ko/zh — check F.* font creation).
+- ABOUT_PHRASES usage tips are inline English — needs the same treatment.
+
+
 ## DSP ideas
 
 - **Crossfade toggle** (interesting): stock Crossfader DSP can be

@@ -9,7 +9,7 @@ Goal: convenient daily UI over fb2k's ASIO + DSD512 audio stack.
 | Path | Contents |
 |---|---|
 | `skin/main.js` | THE skin — single SMP script, ~3100 lines, all views inside |
-| `skin/strings.json` | bundled UI strings; language = `profile\ex3_lang.txt` (en/ru) |
+| `skin/strings.json` | bundled UI strings; language = `profile\ex3_lang.txt` — installer writes the OS UI language as ISO 639-1, skin matches keys and falls back to en |
 | `skin/panel_{rail,main,status}.js` | split-panel stubs — set `EX3_PART`, include `main.js` |
 | `skin/ex3.svg` / `ex3.png` | logo assets |
 | `installer/` | Inno Setup 7 installer: `ex3.iss`, `stage-payload.ps1`, `build.ps1`, `components/` (component archives + `manifest.json`), `payload/`, `out/` (both gitignored) — see `installer/README.md` |
@@ -85,8 +85,8 @@ deploy-skin.ps1 to re-link.
 - Rail: `btnBack` (← → home) on top, then nav (gear → native Preferences /
   Playlist / Net Radio / EQ — toggle back to home), transport bottom (mute,
   prev, stop, next, play), vertical volume slider above mute. Middle-click on
-  the rail = context menu (Preferences / Console / Always on top / language
-  en·ru via `ex3_lang.txt` + `NotifyOthers('ex3.lang')` → `window.Reload()`).
+  the rail = context menu (Preferences / Console / Always on top).
+  No manual language switch — language is fixed at install time.
 - Custom chrome: `TITLEBAR_H=22`, `TB_BTN_W=34`, FICON.tb (11px icons);
   ICON_OFF shifts rotated prev/next glyphs right (+2) to counter font-metric
   offset. When `frameStyle>0` the main panel draws a titlebar strip with

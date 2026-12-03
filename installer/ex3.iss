@@ -336,9 +336,21 @@ begin
   end;
   if CurStep = ssPostInstall then begin
     Log('ex3: ssPostInstall begin');
-    // language from the OS UI - skin falls back to 'en' for unknown keys
+    // language from the OS UI - primary LANGID -> ISO 639-1.
+    // skin matches it against strings.json and falls back to 'en'.
     L := 'en';
-    if (GetUserDefaultUILanguage() and $3FF) = $19 then L := 'ru'; // LANG_RUSSIAN
+    case GetUserDefaultUILanguage() and $3FF of
+      $01: L := 'ar'; $02: L := 'bg'; $03: L := 'ca'; $04: L := 'zh';
+      $05: L := 'cs'; $06: L := 'da'; $07: L := 'de'; $08: L := 'el';
+      $09: L := 'en'; $0A: L := 'es'; $0B: L := 'fi'; $0C: L := 'fr';
+      $0D: L := 'he'; $0E: L := 'hu'; $0F: L := 'is'; $10: L := 'it';
+      $11: L := 'ja'; $12: L := 'ko'; $13: L := 'nl'; $14: L := 'no';
+      $15: L := 'pl'; $16: L := 'pt'; $18: L := 'ro'; $19: L := 'ru';
+      $1A: L := 'hr'; $1B: L := 'sk'; $1C: L := 'sq'; $1D: L := 'sv';
+      $1E: L := 'th'; $1F: L := 'tr'; $21: L := 'id'; $22: L := 'uk';
+      $23: L := 'be'; $24: L := 'sl'; $25: L := 'et'; $26: L := 'lv';
+      $27: L := 'lt'; $29: L := 'fa'; $2A: L := 'vi';
+    end;
     LA := L;
     SaveStringToFile(ProfileDir('') + '\ex3_lang.txt', LA, False);
     Log('ex3: lang file written: ' + L);
