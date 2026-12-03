@@ -758,9 +758,7 @@ function updateAccentDyn() {
     window.Repaint();
 }
 
-// ---------- home: artist info (last.fm / theaudiodb / fanart.tv / coverartarchive) ----------
-const LFM_KEY = 'bf27be544f83a28ea228c2ed46ab1789';
-const TADB_KEY = '123';
+// ---------- home: artist info (wikipedia / musicbrainz / fanart.tv / coverartarchive) ----------
 const FANART_KEY = '53c75291d77bef9cc7806e11edd6259d';
 const HOME_SIDE_W = 180, HOME_ART_MAX = HOME_SIDE_W, BIO_TTL = 30 * 864e5; // bio cache = 30 days
 
@@ -891,13 +889,6 @@ function hiUpdate(handle) {
     window.Repaint();
 }
 
-function stripTags(s) {
-    return (s || '').replace(/\s*Read more on Last\.fm.*$/i, '')
-        .replace(/<[^>]*>/g, ' ')
-        .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>').replace(/&amp;/g, '&')
-        .replace(/\s+/g, ' ').trim();
-}
 
 // flaky sources (fanart.tv esp.) get 3 attempts, ~1.5s/3s apart —
 // previously the only "retry" was pressing stop-play
@@ -1029,43 +1020,48 @@ function hiFetch(name) {
         const cf = hiCacheFile(name);
         if (utils.FileExists(cf)) {
             const j = JSON.parse(utils.ReadTextFile(cf, 65001));
-            if (j && Date.now() - (j.ts || 0) < BIO_TTL) { hiApply(j, seq); return; }
+            if (j && j.v === 2 && Date.now() - (j.ts || 0) < BIO_TTL) { hiApply(j, seq); return; }
         }
     } catch (e) {}
-    httpGetJson('https://ws.audioscrobbler.com/2.0/?method=artist.getInfo&artist=' +
-        encodeURIComponent(name) + '&api_key=' + LFM_KEY + '&format=json&autocorrect=1',
-        j => {
-            const a = j && j.artist;
-            const info = a ? {
-                name: a.name || name,
-                bio: stripTags(a.bio && (a.bio.content || a.bio.summary) || ''),
-                mbid: a.mbid || '',
-                tags: (a.tags && a.tags.tag || []).map(t => t.name).slice(0, 5),
-                similar: (a.similar && a.similar.artist || []).map(t => t.name).slice(0, 5),
-                img: '', fanart: ''
-            } : null;
-            if (info && (info.bio || info.mbid)) hiStore(info, name, 'lfm', seq);
-            else hiFetchTadb(name, seq);
-        });
-}
-function hiFetchTadb(name, seq) {
-    httpGetJson('https://www.theaudiodb.com/api/v1/json/' + TADB_KEY +
-        '/searchartist.php?s=' + encodeURIComponent(name), j => {
+    // keyless chain: Last.fm artist.getInfo went Pro-only upstream (error 33)
+    // and theaudiodb's demo key is dead — bio comes from Wikipedia (intro
+    // extract), mbid from MusicBrainz artist search (-> fanart.tv)
+    const info = { name, bio: '', mbid: '', tags: [], similar: [], img: '', fanart: '' };
+    let pending = 2;
+    const done = () => {
+        if (!--pending)
+            hiStore(info, name, (info.bio || info.mbid) ? 'wiki+mb' : 'none', seq);
+    };
+    httpGetJson('https://musicbrainz.org/ws/2/artist/?fmt=json&limit=1&query=artist%3A%22' +
+        encodeURIComponent(name.replace(/"/g, '')) + '%22', j => {
         const a = j && j.artists && j.artists[0];
-        const info = a ? {
-            name: a.strArtist || name,
-            bio: a.strBiographyEN || '',
-            mbid: a.strMusicBrainzID || '',
-            tags: [a.strGenre, a.strStyle].filter(Boolean).slice(0, 5),
-            similar: [],
-            img: a.strArtistThumb || '',
-            fanart: a.strArtistFanart || a.strArtistFanart2 || ''
-        } : { name, bio: '', mbid: '', tags: [], similar: [], img: '', fanart: '' };
-        hiStore(info, name, a ? 'tadb' : 'none', seq);
+        if (a && a.id) info.mbid = a.id;
+        done();
+    });
+    hiFetchWiki(name, info, done);
+}
+function hiFetchWiki(name, info, done, wl) {
+    // one-shot search -> intro extract; wikidata description guards against
+    // wrong-entity hits on ambiguous names (film/game sharing the artist name)
+    wl = wl || lang || 'en';
+    httpGetJson('https://' + wl + '.wikipedia.org/w/api.php?action=query&format=json' +
+        '&prop=extracts%7Cdescription&exintro=1&explaintext=1&redirects=1' +
+        '&generator=search&gsrlimit=1&gsrsearch=' + encodeURIComponent(name), j => {
+        const pages = j && j.query && j.query.pages;
+        const p = pages && pages[Object.keys(pages)[0]];
+        if (p && p.extract) {
+            const desc = (p.description || '').toLowerCase();
+            if (!desc || /band|musician|singer|rapper|\bdj\b|group|duo|orchestr|composer|vocalist|guitarist|drummer|rock|pop|jazz|metal|punk|hip hop|soul|blues|folk|country|techno|electronic/.test(desc))
+                info.bio = p.extract.replace(/\n{3,}/g, '\n\n').trim();
+        } else if (wl !== 'en') {
+            hiFetchWiki(name, info, done, 'en'); // non-en wiki lacks the article
+            return;
+        }
+        done();
     });
 }
 function hiStore(info, name, src, seq) {
-    info.src = src; info.ts = Date.now();
+    info.src = src; info.ts = Date.now(); info.v = 2;
     if (hiEnsureCacheDir())
         try { utils.WriteTextFile(hiCacheFile(name), JSON.stringify(info), false); } catch (e) {}
     hiApply(info, seq);
