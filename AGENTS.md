@@ -55,8 +55,8 @@ deploy-skin.ps1 to re-link.
   usage tips (`ABOUT_PHRASES` `{t,d}`, new random tip on stop, then rotates
   every `ABOUT_ROT_MS`=8s via the same 160ms sidebar interval) + two CTA
   buttons fading in 3s after stop: "Give us a star on GitHub"
-  (`WScript.Shell.Run(GITHUB_URL)`) and "Support project" (URL still TODO —
-  currently opens Console).
+  (`GITHUB_URL`) and "Support project" (`SUPPORT_URL` = ko-fi) — both via
+  `openUrl()` (WScript.Shell + try/catch logging through `nlog`).
 - Playlist view source switch (`plSrc` 'pl'|'lib'): chevron dropdown =
   Library | playlists | + New; sidebar header reads `Library`/`Playlist`.
   Sidebar items support `dis: () => bool` (greyed, no hover, click blocked).

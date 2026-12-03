@@ -1356,6 +1356,11 @@ const ABOUT_PHRASES = [ // usage tips, rotated on each stop: {title, desc}
 const ABOUT_TIP = 'Enjoying the UI? A small tip helps keep updates moving.';
 const ABOUT_STAR = 'Give us a star on GitHub';
 const GITHUB_URL = 'https://github.com/xthree-mods/fb2k_exThree';
+const SUPPORT_URL = 'https://ko-fi.com/xthree'; // donation page, opened in the default browser
+function openUrl(url) { // shell-open in the default browser; failure is non-fatal
+    try { new ActiveXObject('WScript.Shell').Run(url, 0, false); }
+    catch (e) { nlog('openUrl', 'failed to open ' + url + ': ' + e.message); }
+}
 const ABOUT_ROT_MS = 8000; // tip rotation period while stopped
 let aboutWasStopped = false, aboutPhrase = 0, aboutBtnRect = null, aboutBtnHover = false;
 let aboutStarRect = null, aboutStarHover = false;
@@ -2619,13 +2624,8 @@ function on_mouse_lbtn_up(x, y) {
     if (!HAS_MAIN) return;
     const hit = r => r && view === 'home' &&
         x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
-    if (hit(aboutStarRect)) {
-        try { new ActiveXObject('WScript.Shell').Run(GITHUB_URL); } catch (e) {}
-        return;
-    }
-    if (hit(aboutBtnRect)) {
-        fb.RunMainMenuCommand('View/Console'); return; // TODO: support URL
-    }
+    if (hit(aboutStarRect)) { openUrl(GITHUB_URL); return; }
+    if (hit(aboutBtnRect)) { openUrl(SUPPORT_URL); return; }
     const sb = sidebarBtnAt(x, y);
     if (sb) {
         if (sb.segs) {

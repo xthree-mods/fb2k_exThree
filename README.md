@@ -1,5 +1,7 @@
 # fb2k / ex[3] skin
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/xthree)
+
 A custom, minimalist foobar2000 skin (Columns UI + Spider Monkey Panel) that turns
 foobar2000 into a clean, modern media center: compact vertical navigation rail,
 Modern-style visuals, multi-panel layout (Home, Playlist, 18-band EQ, Net Radio),
