@@ -13,7 +13,7 @@ Goal: convenient daily UI over fb2k's ASIO + DSD512 audio stack.
 | `skin/panel_{rail,main,status}.js` | split-panel stubs — set `EX3_PART`, include `main.js` |
 | `skin/ex3.svg` / `ex3.png` | logo assets |
 | `installer/` | Inno Setup 7 installer: `ex3.iss`, `stage-payload.ps1`, `build.ps1`, `fetch-components.ps1`, `components/` (archives + `manifest.json`), `payload/`, `out/` (both gitignored) — details in the Installer section below |
-| `contrib/` | PowerShell: `install-components.ps1`, `deploy-skin.ps1`, `save/load-profile.ps1`, `patch-openhacks-cui.ps1` — dev setup in `contrib/README.md` |
+| `contrib/` | PowerShell: `install-components.ps1`, `deploy-skin.ps1`, `save/load-profile.ps1` — dev setup in `contrib/README.md` |
 | `docs/` | `bass-player-plan.md` — shelved own-player research |
 | `config/` | committed profile snapshot — ready split layout; `save/load-profile.ps1` |
 | `LICENSE` / `LICENSES.md` | MIT (our code) / per-component license table for the bundle |
@@ -142,8 +142,6 @@ deploy-skin.ps1 to re-link.
   startup, no DLL rebuild needed to change them). Shipped as
   `installer/components/foo_openhacks_mod.fb2k-component` (x64); build cmd in
   `_build/README.md`.
-  Stock DLLs can still be patched via `contrib/patch-openhacks-cui.ps1`
-  (skips CUI-aware DLLs).
 - Drag zone for borderless = bottom status row (`applyCaption`,
   PseudoCaption margins updated in `on_size`).
 - NOTE: OpenHacksMod has **no Aero/transparency API** — real UIHacks is dead

@@ -10,7 +10,6 @@ end users — if you just want the skin, use `installer/out/ex3-setup.exe`
 | `deploy-skin.ps1` | Hardlinks `skin\*` → `_portable\profile\ex3\*` so the live fb2k profile runs the repo files |
 | `load-profile.ps1` | Applies the committed `config\` snapshot (ready-made split layout, theme) onto a fresh `_portable` |
 | `save-profile.ps1` | Copies whitelisted config files back from `_portable\profile\` into `config\` |
-| `patch-openhacks-cui.ps1` | Legacy: binary-patches a *stock* openhacks DLL to see the CUI window class. Not needed with the bundled `foo_openhacks_mod` (already CUI-aware) |
 
 ## Dev environment setup
 

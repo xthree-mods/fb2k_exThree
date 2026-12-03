@@ -1,4 +1,4 @@
-﻿# Installs the required UI components into _portable\profile\user-components-<arch>\.
+# Installs the required UI components into _portable\profile\user-components-<arch>\.
 # Missing archives are downloaded first from the URLs in
 # installer/components/manifest.json (via installer/fetch-components.ps1) -
 # no manual downloading needed.
@@ -85,8 +85,3 @@ Get-ChildItem (Join-Path $srcdir '*') -Include *.fb2k-component,*.zip -File | Fo
     finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
 }
 Write-Host "`nDone. Restart foobar2000."
-
-# OpenHacksMod detects the main window by the DUI class; under Columns UI the
-# class patch is required for window drag / border resize. Re-apply on every
-# install since the component package ships a pristine DLL.
-& (Join-Path $PSScriptRoot 'patch-openhacks-cui.ps1')
