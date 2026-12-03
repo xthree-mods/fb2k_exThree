@@ -47,11 +47,11 @@ being swallowed (workaround: defer via setTimeout 0).
 
 - Native-EQ sync from `config.fb2k-dsp` — runtime test still needed.
 
-## Release pipeline — GitHub Actions (последний этап)
+## Release pipeline — GitHub Actions — DONE
 
-- Workflow `release.yml`: windows runner → `choco install innosetup` (или
-  direct download is6setup /VERYSILENT) → `stage-payload.ps1` →
-  `ISCC.exe ex3.iss` → upload `out/ex3-setup.exe` как release asset по тегу `v*`.
-- Payload на CI: `.fb2k-component` не коммитим — `components.manifest.json`
-  (URL+sha256) → job качает и распаковывает в payload (fb2k-component = zip).
+`.github/workflows/release.yml`: по тегу `v*` и вручную (workflow_dispatch).
+windows-latest → winget Inno Setup 7 → `fetch-components.ps1` (качает cui/smp
+по прямым URL из `installer/components/manifest.json`; openhacks_mod закоммичен
+— наш билд, 86 KB) → `build.ps1 -Version <tag>` → artifact + GitHub Release
+(`ex3-setup-v<x.y.z>.exe`, release notes auto).
 

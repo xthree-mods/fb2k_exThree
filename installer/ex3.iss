@@ -3,10 +3,14 @@
 ;         iscc installer\ex3.iss        (or compile in Compil32)
 
 #define APPNAME "ex3 skin for foobar2000"
+#ifndef APPVER
+#define APPVER "0.7"
+#endif
 
 [Setup]
 AppName={#APPNAME}
-AppVerName=ex3 setup 0.6
+AppVerName=ex3 setup {#APPVER}
+AppVersion={#APPVER}
 AppId={{A9E37D2E-5C4B-4F3E-9A2D-7E5B3D0C0E33}
 OutputDir=out
 OutputBaseFilename=ex3-setup

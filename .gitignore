@@ -13,3 +13,5 @@ installer/out/
 
 # Component source archives — fetched by CI via installer/components/manifest.json
 installer/components/*.fb2k-component
+# exception: our own custom build — no external source, tiny, committed
+!installer/components/foo_openhacks_mod.fb2k-component

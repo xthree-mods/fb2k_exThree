@@ -153,19 +153,24 @@ installer\stage-payload.ps1
   публичным релизом; альтернатива — download-at-install
   (`LICENSES.md` в корне, вариант B).
 
-## Release pipeline — GitHub Actions (последний этап)
+## Release pipeline — GitHub Actions
 
-`release.yml` на `windows-latest`, по тегу `v*`:
+`.github/workflows/release.yml` (windows-latest), триггеры: тег `v*` или
+workflow_dispatch с ручным вводом версии:
 
-```yaml
-- choco install innosetup            # или is*setup.exe /VERYSILENT
-- pwsh installer/stage-payload.ps1   # payload: manifest URLs -> zip extract
-- iscc installer/ex3.iss
-- softprops/action-gh-release + out/ex3-setup.exe
-```
+1. `winget install JRSoftware.InnoSetup.7` (silent)
+2. версия = тег без `v` (или input) → `APPVER` env
+3. `fetch-components.ps1` — качает отсутствующие архивы по прямым URL из
+   `installer/components/manifest.json` (cui — reupen/columns_ui releases,
+   smp — dima-lur/spider-monkey-panel-x64 releases; `foo_openhacks_mod`
+   закоммичен в репо как исключение — наш custom build, 86 KB, внешнего
+   источника нет)
+4. `build.ps1 -Version $APPVER` → ISCC с `/DAPPVER` (в `ex3.iss` стоит
+   `#ifndef APPVER` fallback = 0.7)
+5. artifact `ex3-setup` всегда; на теге — GitHub Release с
+   `ex3-setup-v<x.y.z>.exe` + auto release notes (softprops/action-gh-release)
 
-`.fb2k-component` в репо НЕ коммитим: `components.manifest.json`
-(url+sha256) → CI качает на билд-тайме → `Expand-Archive` (это zip).
+Локально то же самое: `installer/build.ps1 -Version 0.7`.
 
 ## Корень репо
 

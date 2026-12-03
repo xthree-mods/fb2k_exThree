@@ -1,0 +1,58 @@
+name: Build installer
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version stamp (e.g. 0.7)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Inno Setup 7
+        shell: pwsh
+        run: winget install --id JRSoftware.InnoSetup.7 -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+
+      - name: Resolve version
+        shell: pwsh
+        run: |
+          $v = '${{ github.event.inputs.version }}'
+          if (-not $v -and $env:GITHUB_REF_TYPE -eq 'tag') { $v = $env:GITHUB_REF_NAME -replace '^v', '' }
+          if (-not $v) { $v = '0.0-dev' }
+          "APPVER=$v" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "building version $v"
+
+      - name: Fetch component archives
+        shell: pwsh
+        run: powershell -NoProfile -File installer/fetch-components.ps1
+
+      - name: Build installer
+        shell: pwsh
+        run: powershell -NoProfile -File installer/build.ps1 -Version $env:APPVER
+
+      - name: Stamp artifact name
+        shell: pwsh
+        run: Copy-Item installer/out/ex3-setup.exe "installer/out/ex3-setup-v$env:APPVER.exe"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ex3-setup
+          path: installer/out/ex3-setup*.exe
+          retention-days: 30
+
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer/out/ex3-setup*.exe
+          generate_release_notes: true
