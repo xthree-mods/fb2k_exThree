@@ -54,5 +54,5 @@ jobs:
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
-          files: installer/out/ex3-setup*.exe
+          files: installer/out/ex3-setup-v${{ env.APPVER }}.exe
           generate_release_notes: true
