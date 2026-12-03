@@ -34,11 +34,11 @@ jobs:
 
       - name: Fetch component archives
         shell: pwsh
-        run: powershell -NoProfile -File installer/fetch-components.ps1
+        run: installer/fetch-components.ps1
 
       - name: Build installer
         shell: pwsh
-        run: powershell -NoProfile -File installer/build.ps1 -Version $env:APPVER
+        run: installer/build.ps1 -Version $env:APPVER
 
       - name: Stamp artifact name
         shell: pwsh
