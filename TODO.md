@@ -19,6 +19,34 @@ Design is in place: installer writes the OS UI language as ISO 639-1
 - ABOUT_PHRASES usage tips are inline English — needs the same treatment.
 
 
+## Artist bio: localization + multi-source search (research)
+
+Current state (034631e): bio = Wikipedia intro extract, ENGLISH ONLY for
+now; mbid = MusicBrainz artist search (feeds fanart.tv). Last.fm
+artist.getInfo went Pro-only upstream (error 33, 403), theaudiodb demo
+key 123 is dead (404). Think through:
+
+- **Localized bio**: how to do non-en bios right. Naive per-lang wiki
+  search has entity-mismatch risk and thin coverage. Proper path:
+  resolve the Wikidata entity once (from the en hit or the MusicBrainz
+  artist relation), then read the sitelink in the skin language - correct
+  article guaranteed, falls back to en when the lang edition has no
+  article. Alternative: translate the en bio - needs a translation API
+  (costs money, quality varies).
+- **Multi-source search**: design a cascade/merge over every viable
+  source - wikipedia, wikidata, musicbrainz, last.fm, theaudiodb,
+  discogs (free personal token, has artist profile text), deezer.
+  Per-field merge priority (bio longest-first? tags from where?), per-source
+  caching keys, rate-limit budgets (musicbrainz 1 req/s).
+- **Which keys to pay for**: inventory + prices -
+  last.fm Pro (artist.getInfo is now Pro-gated - check current terms/price),
+  theaudiodb (registered key required; free tier vs patreon tier - check
+  what still works), discogs (free but rate-limited), fanart.tv (free key
+  is fine), deezer/wikipedia/wikidata/musicbrainz (free, no key).
+  Decision: ship keyless defaults + optional user-supplied keys in config,
+  or pay for a project key - and which one gives the best bio/tags/similar
+  per dollar.
+
 ## DSP ideas
 
 - **Crossfade toggle** (interesting): stock Crossfader DSP can be

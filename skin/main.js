@@ -1043,7 +1043,7 @@ function hiFetch(name) {
 function hiFetchWiki(name, info, done, wl) {
     // one-shot search -> intro extract; wikidata description guards against
     // wrong-entity hits on ambiguous names (film/game sharing the artist name)
-    wl = wl || lang || 'en';
+    wl = wl || 'en'; // english-only for now - localized bio is a TODO item
     httpGetJson('https://' + wl + '.wikipedia.org/w/api.php?action=query&format=json' +
         '&prop=extracts%7Cdescription&exintro=1&explaintext=1&redirects=1' +
         '&generator=search&gsrlimit=1&gsrsearch=' + encodeURIComponent(name), j => {
