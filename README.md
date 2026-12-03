@@ -1,127 +1,112 @@
-# ex[3] — a foobar2000 skin
+# fb2k / ex[3] skin
 
-A custom foobar2000 UI built on Spider Monkey Panel: a compact vertical
-rail and Modern-style visuals. The name reads both as "ex-three" and as 
-the three panels the skin splits into.The concept and feature set were developed 
-for Windows Media Player 12 back in 2013 as **Xthree WMP Skin 2.0** that was 
-never released, because WMP was dropped by Microsoft and its audio capabilities 
-couldn't cover ASIO/DSD anyway. ex[3] is that skin reborn on foobar2000 — 
-built with the help of Devin LLM SWE-2.
+A custom, minimalist foobar2000 skin (Columns UI + Spider Monkey Panel) that turns
+foobar2000 into a clean, modern media center: compact vertical navigation rail,
+Modern-style visuals, multi-panel layout (Home, Playlist, 18-band EQ, Net Radio),
+automated online artist metadata (bio, covers, backgrounds) — over foobar2000's
+bit-perfect DSD/FLAC playback engine.
 
+![ex3](skin/ex3.png)
 
-<!-- screenshot: skin/ex3.png -->
+## Screenshots
+
+| Net Radio | Home — artist bio & background |
+|---|---|
+| ![Net Radio](docs/img/net_radio.png) | ![Home](docs/img/home_bio.png) |
+
+## History & concept
+
+`ex[3]` is the spiritual successor to **Xthree**, a Windows Media Player 12 skin
+published on DeviantArt in 2012 —
+[Xthree: WMP Skin](https://www.deviantart.com/xthreewmp/art/Xthree-WMP-Skin-332131533).
+Xthree gathered thousands of downloads and reached DA's "Popular All Time" showcase.
+
+Development of Xthree 2.0 never shipped: Microsoft dropped WMP, and its engine
+couldn't cover modern audiophile workflows anyway (DSD512, SACD ISO, bit-perfect
+ASIO output, custom DSP chains). `ex[3]` brings the compact rail and clean
+aesthetics to **foobar2000** — an intuitive UI over an uncompromising audio engine.
+The name reads both as *"ex-three"* and as the three panels the skin splits into.
+
+Built with the help of Devin (SWE-2).
 
 ## Features
 
-- **Custom chrome** — borderless window with its own titlebar
-  (min / max / close, draggable, double-click = maximize).
-- **Split layout** — rail panel (nav + transport + vertical volume),
-  main view, status strip with seek bar and marquee track info.
-- **Home** — full-area album art; artist info sidebar while playing,
-  about block when stopped.
-- **Playlist** — editable playlist-name field, source dropdown
-  (Library / all playlists / New / restore deleted), live filter,
-  library search, drag-to-reorder, middle-click menu (add to queue,
-  sort by artist/album/date), Remove / Clear / Repeat mode.
-- **Internet Radio** — radio-browser.info directory: top stations, genres,
-  favorites, open-URL.
-- **EQ** — 18 bands ±20 dB at the native Equalizer frequencies, applied
-  through DSP presets (the rest of your DSP chain is preserved).
-  7 fixed and saveable slots, spline (coupled) dragging.
-- **Middle-click on the rail** — Preferences / Console / always-on-top /
-  language.
-- **Accent colour** picked automatically from the current album art.
-- **Percent seek** — `Seek back/ahead 5%` and `10%` appear as bindable
-  commands in Preferences → Keyboard Shortcuts.
+- **Custom chrome** — borderless window with its own titlebar (min/max/close,
+  draggable, double-click to maximize).
+- **Home** — full-area draggable album art; artist info sidebar while playing
+  (bio, album, genre tags), rotating usage tips when stopped.
+- **Playlist** — rename by click, source dropdown (Library / playlists / New),
+  live filter, library search, drag-to-reorder, middle-click to queue or sort
+  (artist/album/date).
+- **Internet Radio** — radio-browser.info directory: search, genres, favorites,
+  open-URL, right in the playlist area.
+- **18-band EQ, real DSP** — ±20 dB at the native Equalizer frequencies, applied
+  through DSP presets so the rest of your DSP chain (DSD processor etc.) survives.
+  7 factory presets, 7 saveable slots, spline (coupled) dragging, animated preset
+  transitions.
+- **Artist metadata online** — last.fm / TheAudioDB / fanart.tv / Cover Art
+  Archive, cached locally.
+- **Auto accent** — UI accent colour picked from the current album art.
+- **Percent seek** — `Seek back/ahead 5%` and `10%` as bindable commands in
+  Preferences → Keyboard Shortcuts.
+- **OS language** — UI text follows the Windows display language (written by the
+  installer), English fallback.
 
 ## Requirements
 
-- **foobar2000 x64** 2.x — installed or portable.
-  Get it at https://www.foobar2000.org/download and run it once before
-  installing the skin. foobar2000 itself is **not** bundled
+- **foobar2000 x64** 2.x, installed or portable — get it at
+  [foobar2000.org/download](https://www.foobar2000.org/download) and run it once
+  before installing the skin. foobar2000 itself is **not** bundled
   (redistribution is not permitted).
 
 ## Install
 
-Download `ex3-setup.exe` from **Releases** and run it:
+Download **`ex3-setup.exe`** from [Releases](https://github.com/xthree-mods/fb2k_exThree/releases)
+and run it. The installer:
 
-- detects an installed fb2k via the registry, or point it to a portable
-  folder containing `foobar2000.exe` (x64 build is verified);
-- drops components into the profile's `user-components-x64` —
-  Columns UI, Spider Monkey Panel, Custom OpenHacks mod;
-- the **layout** component applies a ready-made Columns UI layout and
-  theme — existing `configuration/` is backed up first
-  (`configuration.bak-<date>`); uncheck it to configure the layout
-  manually (see below);
-- stock **UIHacks** is detected and removed if present (conflicts with
-  OpenHacks) — you'll get a prompt first;
-- writes `ex3_lang.txt` from the OS UI language (skin falls back to `en`;
-  switch later via rail middle-click).
+- detects an installed foobar2000 via the registry, or accepts a portable folder
+  containing `foobar2000.exe` (x64 build is verified);
+- drops the required components into the profile — Columns UI, Spider Monkey
+  Panel, custom OpenHacks mod;
+- optionally applies the **ready-made layout + theme** — your existing
+  `configuration/` is backed up first (`configuration.bak-<date>`); uncheck the
+  *layout* component to keep your current setup and arrange panels manually;
+- detects stock **UIHacks** and offers to remove it (it conflicts with OpenHacks);
+- writes the OS UI language into the profile.
 
-Then launch foobar2000 — pick **Columns UI** as the user interface if
-asked, done.
-
-### Audio note
-
-The skin needs no special output — it works on default WASAPI.
-An ASIO / SACD / DSD stack (`foo_out_asio+dsd`, `foo_input_sacd`,
-`foo_dsd_processor`, ASIOProxy) is **not** part of the installer —
-install it manually if your chain uses it.
+Launch foobar2000 — done. For bit-perfect output, install the audio components
+manually (ASIO/DSD/SACD — see `LICENSES.md` for sources) and pick your device in
+Preferences → Output.
 
 ## Manual install
 
-For the curious (or to run the skin without the installer):
-1. Clone this repository
-2. Copy `skin/` contents into `<profile>\ex3\`
-   (`%APPDATA%\foobar2000-v2\ex3` for installed fb2k,
-   `<fb2k dir>\profile\ex3` for portable).
-3. Drop components into `<profile>\user-components-x64\`:
-   `foo_ui_columns`, `foo_spider_monkey_panel` (x64),
-   `foo_openhacks_mod` (a stock `foo_uihacks` won't do — the skin uses
-   the mod's API).
-4. Launch fb2k → choose **Columns UI** when asked.
-5. Preferences → Display → Columns UI → **Layout**: build the tree
-   `Vertical splitter → [SMP ~50px Locked] + [Horizontal splitter →
-   SMP (main) / Spectrum analyser Locked / SMP ~45px Locked]`.
-   The built-in CUI "Spectrum analyser" works as a layout panel.
-6. In each SMP panel (right-click → Configure → Edit script) type — by
-   hand, **not** via the file picker — one line:
-   `include(fb.ProfilePath + "ex3\\panel_rail.js")`,
-   `…\\panel_main.js`, `…\\panel_status.js`.
-   (`fb.ProfilePath` keeps it portable; the picker would store an
-   absolute path that breaks elsewhere.)
-   A single `include(fb.ProfilePath + "ex3\\main.js")` on one
-   full-window panel also works — that's the "full" mode.
-7. Hide the stock chrome: View → uncheck toolbars / status bar / menu.
+If you'd rather not run the installer:
 
-Reload after editing `skin/main.js`: right-click a panel → **Reload**.
+1. Install the three UI components into your profile's `user-components-x64`
+   (download links in `installer/components/manifest.json`): Columns UI,
+   Spider Monkey Panel x64, foo_openhacks_mod.
+2. Copy `skin/` into the profile as `profile/ex3/`.
+3. In Preferences → Display → Columns UI → Layout, build the split layout:
+   - **Vertical splitter**: Spider Monkey Panel (rail, ~50px, locked) | horizontal splitter
+   - **Horizontal splitter**: Spider Monkey Panel (main) | Spectrum analyser
+     (locked, ~35px) | Spider Monkey Panel (status, locked, ~45px)
+4. Point each panel at its script — **type the include line manually**, don't use
+   the file picker (it would serialize an absolute machine-specific path):
+   - rail: `include(fb.ProfilePath + "ex3\panel_rail.js")`
+   - main: `include(fb.ProfilePath + "ex3\panel_main.js")`
+   - status: `include(fb.ProfilePath + "ex3\panel_status.js")`
+5. Write your language into `profile/ex3_lang.txt` (e.g. `en`, `ru`) — optional,
+   defaults to English.
 
-## Repository layout
+## Development
 
-| Path | Contents |
-|---|---|
-| `skin/` | the skin — `main.js`, `panel_{rail,main,status}.js` stubs, `strings.json`, icon |
-| `installer/` | Inno Setup script (`ex3.iss`), payload staging + build scripts, component manifest |
-| `config/` | ready profile snapshot (dev) — split layout & settings |
-| `contrib/` | dev PowerShell helpers (deploy, profile save/load) — see `contrib/README.md` |
-| `docs/` | extra notes (`bass-player-plan.md`) |
-
-## Building the installer
-
-```
-installer\stage-payload.ps1    # collects installer\payload from sources
-installer\build.ps1            # stage + iscc -> installer\out\ex3-setup.exe
-```
-
-Needs Inno Setup 6/7. Component binaries are fetched into
-`installer/components/` (see `manifest.json`) or picked up from a local
-portable install — they are not committed to the repo.
+Want to hack on the skin? See [`contrib/README.md`](contrib/README.md) — portable
+dev environment, live-linked skin files, profile snapshots. The installer build
+and CI release pipeline are documented in [`installer/README.md`](installer/README.md).
 
 ## Credits
 
-- **Xthree** — the original WMP12 skin (DeviantArt, 2012) whose
-  unreleased 2.0 concepts this project continues. Design reference only;
-  no Xthree assets are shipped.
-- Components are bundled for convenience and remain the property of
-  their authors — see `LICENSES.md` for per-component licenses.
-- Skin code, tools and patches in this repo are **MIT** — see `LICENSE`.
+- **Xthree** by Xthree.net — the original WMP skin series this project continues
+  (reference only, no assets redistributed).
+- Component licenses and redistribution notes: [`LICENSES.md`](LICENSES.md).
+- Skin code, scripts and patches in this repo are **MIT** — see [`LICENSE`](LICENSE).
