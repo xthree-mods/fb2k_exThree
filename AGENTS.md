@@ -12,7 +12,7 @@ Goal: convenient daily UI over fb2k's ASIO + DSD512 audio stack.
 | `skin/strings.json` | bundled UI strings; language = `profile\ex3_lang.txt` — installer writes the OS UI language as ISO 639-1, skin matches keys and falls back to en |
 | `skin/panel_{rail,main,status}.js` | split-panel stubs — set `EX3_PART`, include `main.js` |
 | `skin/ex3.svg` / `ex3.png` | logo assets |
-| `installer/` | Inno Setup 7 installer: `ex3.iss`, `stage-payload.ps1`, `build.ps1`, `components/` (component archives + `manifest.json`), `payload/`, `out/` (both gitignored) — see `installer/README.md` |
+| `installer/` | Inno Setup 7 installer: `ex3.iss`, `stage-payload.ps1`, `build.ps1`, `fetch-components.ps1`, `components/` (archives + `manifest.json`), `payload/`, `out/` (both gitignored) — details in the Installer section below |
 | `contrib/` | PowerShell: `install-components.ps1`, `deploy-skin.ps1`, `save/load-profile.ps1`, `patch-openhacks-cui.ps1` — dev setup in `contrib/README.md` |
 | `docs/` | `bass-player-plan.md` — shelved own-player research |
 | `config/` | committed profile snapshot — ready split layout; `save/load-profile.ps1` |

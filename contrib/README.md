@@ -6,7 +6,7 @@ end users — if you just want the skin, use `installer/out/ex3-setup.exe`
 
 | Script | What it does |
 |---|---|
-| `install-components.ps1` | Installs the bundled UI components (`installer/components/*.fb2k-component`) into `_portable\profile\user-components-x64\` |
+| `install-components.ps1` | Downloads missing component archives (URLs in `installer/components/manifest.json`) and installs the UI components into `_portable\profile\user-components-x64\` |
 | `deploy-skin.ps1` | Hardlinks `skin\*` → `_portable\profile\ex3\*` so the live fb2k profile runs the repo files |
 | `load-profile.ps1` | Applies the committed `config\` snapshot (ready-made split layout, theme) onto a fresh `_portable` |
 | `save-profile.ps1` | Copies whitelisted config files back from `_portable\profile\` into `config\` |
@@ -28,11 +28,12 @@ and close — this creates `_portable\profile\`.
 powershell contrib/install-components.ps1
 ```
 
-Installs the three UI components the skin needs (Columns UI,
-Spider Monkey Panel, foo_openhacks_mod) from `installer/components\` into
-the portable profile. Audio components (ASIO/DSD/SACD) are optional for
-development — install them manually if you want bit-perfect output while
-testing; the skin itself doesn't need them.
+Downloads whatever is missing (Columns UI and Spider Monkey Panel come from
+their official GitHub release pages — see `installer/components/manifest.json`;
+foo_openhacks_mod is committed in-repo) and installs the three UI components
+into the portable profile, verifying each DLL is really x64. Audio components
+(ASIO/DSD/SACD) are optional for development — install them manually if you
+want bit-perfect output while testing; the skin itself doesn't need them.
 
 ### 3. Live-link the skin
 
@@ -90,8 +91,11 @@ with an integrity hash; any byte edit corrupts them.
 
 ## Working on the installer
 
-See `installer/README.md`. Short version: `installer/build.ps1` stages the
-payload and compiles `installer/out/ex3-setup.exe` via Inno Setup 7.
+`installer/build.ps1` stages the payload and compiles
+`installer/out/ex3-setup.exe` via Inno Setup 7 — architecture notes and the
+Inno 7 gotchas are in `AGENTS.md` (section "Installer"). The CI release
+pipeline lives in `.github/workflows/release.yml`: tag `v*` → GitHub Release
+with the built installer.
 
 ## Working on foo_openhacks_mod
 

@@ -1,5 +1,7 @@
-﻿# Installs components from installer/components\ into _portable\profile\user-components-<arch>\
-# Accepts: *.fb2k-component and *.zip (looks for a nested .fb2k-component or foo_*.dll in zips)
+﻿# Installs the required UI components into _portable\profile\user-components-<arch>\.
+# Missing archives are downloaded first from the URLs in
+# installer/components/manifest.json (via installer/fetch-components.ps1) -
+# no manual downloading needed.
 # Usage: .\install-components.ps1 [-Arch x86|x64|auto]
 param(
     [ValidateSet('x86','x64','auto')] [string]$Arch = 'auto',
@@ -7,8 +9,16 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
 $root   = Split-Path $PSScriptRoot -Parent
 $srcdir = Join-Path $root $InstallDir
+
+# download whatever archives are missing (cui, smp; openhacks_mod is committed)
+$fetch = Join-Path $root 'installer\fetch-components.ps1'
+if (Test-Path $fetch) {
+    Write-Host 'ensuring component archives...' -ForegroundColor Cyan
+    & $fetch
+}
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 

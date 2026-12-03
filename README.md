@@ -102,7 +102,7 @@ If you'd rather not run the installer:
 
 Want to hack on the skin? See [`contrib/README.md`](contrib/README.md) — portable
 dev environment, live-linked skin files, profile snapshots. The installer build
-and CI release pipeline are documented in [`installer/README.md`](installer/README.md).
+build is one command (`installer/build.ps1`); releases are built by CI — see `.github/workflows/release.yml` and `AGENTS.md`.
 
 ## Credits
 
