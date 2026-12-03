@@ -76,7 +76,7 @@ const STR = {
         'tip.btnRestore': 'Restore', 'tip.btnClose': 'Close',
         'radio.tagsLoading': 'loading...', 'radio.tagsError': "can't load tags - click to retry",
         'radio.find': 'Search', 'radio.findHint': 'type to search',
-        'menu.prefs': 'Preferences', 'menu.console': 'Console',
+        'menu.prefs': 'Preferences', 'menu.console': 'Console', 'menu.ontop': 'Always on top',
         'eq.db': 'dB', 'eq.hz': 'Hz'
     }
 };
@@ -2757,7 +2757,7 @@ function on_mouse_mbtn_up(x, y) { // rbtn is eaten by SMP's own panel menu
     const m = window.CreatePopupMenu();
     m.AppendMenuItem(0, 1, L('menu.prefs'));
     m.AppendMenuItem(0, 2, L('menu.console'));
-    m.AppendMenuItem(0, 5, 'Always on top');
+    m.AppendMenuItem(0, 5, L('menu.ontop'));
     if (fb.AlwaysOnTop) m.CheckMenuItem(5, true);
     const id = m.TrackPopupMenu(x, y);
     if (id === 1) fb.ShowPreferences();

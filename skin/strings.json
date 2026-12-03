@@ -22,6 +22,7 @@
     "radio.findHint": "type to search",
     "menu.prefs": "Preferences",
     "menu.console": "Console",
+    "menu.ontop": "Always on top",
     "eq.db": "dB",
     "eq.hz": "Hz"
   },
@@ -48,6 +49,7 @@
     "radio.findHint": "введите название",
     "menu.prefs": "Настройки",
     "menu.console": "Консоль",
+    "menu.ontop": "Поверх всех окон",
     "eq.db": "дБ",
     "eq.hz": "Гц"
   }
