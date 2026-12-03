@@ -1,6 +1,6 @@
 ﻿# Copies whitelisted config files from _portable\profile\ into config\ (repo).
 # Run after changing preferences you want replicated on other machines.
-# Excludes: library, playlists, playback state — machine-specific.
+# Excludes: library, playlists, playback state - machine-specific.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $src  = Join-Path $root '_portable\profile'
@@ -20,7 +20,7 @@ foreach ($i in $items) {
     if (Test-Path $p) {
         $t = Join-Path $dst $i
         if ((Get-Item $p) -is [IO.DirectoryInfo]) {
-            # refresh directory contents wholesale — plain Copy-Item would nest src inside dst
+            # refresh directory contents wholesale - plain Copy-Item would nest src inside dst
             Remove-Item $t -Recurse -Force -ErrorAction SilentlyContinue
             New-Item -ItemType Directory -Force $t | Out-Null
             Copy-Item (Join-Path $p '*') $t -Recurse -Force

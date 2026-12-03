@@ -1,4 +1,4 @@
-# build.ps1 - stage payload + compile ex3.iss -> out\ex3-setup.exe
+﻿# build.ps1 - stage payload + compile ex3.iss -> out\ex3-setup.exe
 # -Version x.y.z stamps the installer (passed to ISCC as /DAPPVER).
 param([string]$Version = '')
 $ErrorActionPreference = 'Stop'

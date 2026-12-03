@@ -42,12 +42,12 @@ function Install-ComponentDir {
     $dll = $all | Where-Object { $_.DirectoryName -match "[\\/]$Arch$" } | Select-Object -First 1
     if (-not $dll) { $dll = $all | Where-Object { $_.DirectoryName -eq $srcRoot } | Select-Object -First 1 }
     if (-not $dll) { $dll = $all | Select-Object -First 1 }
-    if (-not $dll) { Write-Warning "  no foo_*.dll in $pkgName — skipping"; return }
-    # verify machine type — a wrong-arch DLL will not load at all
+    if (-not $dll) { Write-Warning "  no foo_*.dll in $pkgName - skipping"; return }
+    # verify machine type - a wrong-arch DLL will not load at all
     $want = @{ 'x86' = 0x14C; 'x64' = 0x8664 }[$Arch]
     $mach = Get-PeMachine $dll.FullName
     if ($mach -ne $want) {
-        Write-Warning "  $pkgName has no $Arch build (dll machine=0x$('{0:X}' -f $mach)) — skipped"
+        Write-Warning "  $pkgName has no $Arch build (dll machine=0x$('{0:X}' -f $mach)) - skipped"
         return
     }
     $name = $dll.BaseName

@@ -1,4 +1,4 @@
-# stage-payload.ps1 - collects installer/payload/ from repo sources.
+﻿# stage-payload.ps1 - collects installer/payload/ from repo sources.
 # Run before compiling ex3.iss. Safe to re-run (payload/ is fully rebuilt).
 
 $ErrorActionPreference = 'Stop'

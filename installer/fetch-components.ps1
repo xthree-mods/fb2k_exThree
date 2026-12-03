@@ -1,4 +1,4 @@
-# fetch-components.ps1 — downloads missing component archives into installer/components/
+﻿# fetch-components.ps1 - downloads missing component archives into installer/components/
 # per manifest.json (url+file). Skips files already present (e.g. the committed openhacks_mod
 # or anything already fetched). CI runs this before stage-payload.ps1.
 $ErrorActionPreference = 'Stop'
@@ -11,7 +11,7 @@ foreach ($c in $mf.components) {
         Write-Host "  $($c.name): present ($($c.file))" -ForegroundColor DarkGray
         continue
     }
-    if ($c.url -notmatch '^https?://') { throw "$($c.name): no archive and no downloadable url — $($c.url)" }
+    if ($c.url -notmatch '^https?://') { throw "$($c.name): no archive and no downloadable url - $($c.url)" }
     Write-Host "  $($c.name): downloading $($c.url)" -ForegroundColor Cyan
     Invoke-WebRequest $c.url -OutFile $dst -UseBasicParsing
 }

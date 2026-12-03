@@ -1,4 +1,4 @@
-# Patch foo_openhacks_mod for Columns UI.
+﻿# Patch foo_openhacks_mod for Columns UI.
 #
 # The component detects the fb2k main window by the *Default UI* window class
 # {97E27FAA-C0B3-4b8e-A693-ED7881E99FC1} on WM_CREATE. Under Columns UI the main
@@ -17,7 +17,7 @@ $ErrorActionPreference = 'Stop'
 $profileDir = Join-Path $PSScriptRoot '..\_portable\profile'
 $dll = Get-ChildItem $profileDir -Recurse -Filter foo_openhacks_mod.dll |
     Select-Object -First 1 -ExpandProperty FullName
-if (-not $dll) { Write-Warning 'foo_openhacks_mod.dll not found under _portable\profile — skipping patch'; exit }
+if (-not $dll) { Write-Warning 'foo_openhacks_mod.dll not found under _portable\profile - skipping patch'; exit }
 
 $dui = '{97E27FAA-C0B3-4b8e-A693-ED7881E99FC1}'
 $cui = '{E7076D1C-A7BF-4f39-B771-BCBE88F2A2A8}'
