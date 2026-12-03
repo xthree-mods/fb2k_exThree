@@ -1020,7 +1020,7 @@ function hiFetch(name) {
         const cf = hiCacheFile(name);
         if (utils.FileExists(cf)) {
             const j = JSON.parse(utils.ReadTextFile(cf, 65001));
-            if (j && j.v === 2 && Date.now() - (j.ts || 0) < BIO_TTL) { hiApply(j, seq); return; }
+            if (j && j.v === 3 && Date.now() - (j.ts || 0) < BIO_TTL) { hiApply(j, seq); return; }
         }
     } catch (e) {}
     // keyless chain: Last.fm artist.getInfo went Pro-only upstream (error 33)
@@ -1051,7 +1051,7 @@ function hiFetchWiki(name, info, done, wl) {
         const p = pages && pages[Object.keys(pages)[0]];
         if (p && p.extract) {
             const desc = (p.description || '').toLowerCase();
-            if (!desc || /band|musician|singer|rapper|\bdj\b|group|duo|orchestr|composer|vocalist|guitarist|drummer|rock|pop|jazz|metal|punk|hip hop|soul|blues|folk|country|techno|electronic/.test(desc))
+            if (!desc || /band|musician|singer|rapper|\bdj\b|group|duo|orchestr|composer|vocalist|guitarist|drummer|rock|pop|jazz|metal|punk|hip hop|soul|blues|folk|country|techno|electronic|групп|музыкант|певец|певица|рэпер|хип-хоп|композитор|вокалист|гитарист|барабанщик|оркестр|дуэт|рок|поп|джаз|метал|панк|соул|блюз|фолк|кантри|техно/.test(desc))
                 info.bio = p.extract.replace(/\n{3,}/g, '\n\n').trim();
         } else if (wl !== 'en') {
             hiFetchWiki(name, info, done, 'en'); // non-en wiki lacks the article
@@ -1061,7 +1061,7 @@ function hiFetchWiki(name, info, done, wl) {
     });
 }
 function hiStore(info, name, src, seq) {
-    info.src = src; info.ts = Date.now(); info.v = 2;
+    info.src = src; info.ts = Date.now(); info.v = 3;
     if (hiEnsureCacheDir())
         try { utils.WriteTextFile(hiCacheFile(name), JSON.stringify(info), false); } catch (e) {}
     hiApply(info, seq);
