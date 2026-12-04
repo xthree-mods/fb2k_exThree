@@ -1656,7 +1656,7 @@ function drawHomeSide(gr, c) {
     block(tags, accent(), 5);
     const bio = hiInfo && hiInfo.bio ? hiInfo.bio
         : hiState === 'loading' ? 'loading\u2026'
-        : (hiArtist && (hiState === 'ok' || hiState === 'miss') ? 'no bio found' : '');
+        : (hiArtist && (hiState === 'ok' || hiState === 'miss') ? 'no bio found\nhelp us improve artist info search' : '');
     if (!hiBioLines) { hiBioW = w; hiBioLines = wrapText(gr, bio, F.ui, w - 6); }
     const rows = Math.max(0, Math.floor((c.y + c.h - ty) / lineH));
     hiBioMax = Math.max(0, hiBioLines.length - rows);
@@ -1667,7 +1667,7 @@ function drawHomeSide(gr, c) {
     bioBar = hiBioLines.length > rows ? { x: c.x + HOME_SIDE_W - 4, y: ty, h: c.y + c.h - ty, rows } : null;
     if (bioBar)
         drawScrollBar(gr, bioBar.x, bioBar.y, bioBar.h, hiBioLines.length, rows, bioScroll);
-    if (bio === 'no bio found') {
+    if (bio.indexOf('no bio found') === 0) {
         // dead space where the bio would be -> make the case for the API fund
         const btnH = 26, bx = c.x + 10, by = c.y + c.h - 8 - btnH;
         wrapText(gr, ABOUT_NOTES[0], F.ui, w - 6).slice(0, 3)
