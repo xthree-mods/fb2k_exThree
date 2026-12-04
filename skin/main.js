@@ -1652,7 +1652,7 @@ function drawHomeSide(gr, c) {
     block(tags, accent(), 5);
     const bio = hiInfo && hiInfo.bio ? hiInfo.bio
         : hiState === 'loading' ? 'loading\u2026'
-        : (hiArtist && hiState === 'miss' ? 'no bio found' : '');
+        : (hiArtist && (hiState === 'ok' || hiState === 'miss') ? 'no bio found' : '');
     if (!hiBioLines) { hiBioW = w; hiBioLines = wrapText(gr, bio, F.ui, w - 6); }
     const rows = Math.max(0, Math.floor((c.y + c.h - ty) / lineH));
     hiBioMax = Math.max(0, hiBioLines.length - rows);
