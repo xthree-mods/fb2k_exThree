@@ -96,6 +96,30 @@ to mandate, too good to ignore as an option.**
 
 ## Proposed pipeline (implementation plan)
 
+### Stage 0 — input normalization (currently MISSING — raw `%artist%` goes straight to lookup)
+
+Real-world tags/radio metadata are dirty. Normalize BEFORE any API call,
+keep the raw string for display:
+
+**Artist:**
+- split multi-artist strings, keep the PRIMARY (first): separators
+  `feat.`/`ft.`/`featuring`/`vs`/`with`/`&`/`,`/`;`/`|`/​`/`/` and the cyrillic `фит`.
+  fb2k multi-value artist fields also collapse to `A, B` — same split covers it
+- snake_case: if the name has underscores and NO spaces, `Artist_Name` → `Artist Name`
+- strip trailing `(...)`/`[...]` junk; collapse whitespace
+- `Various Artists` / `VA` (any lang) → skip bio fetch entirely (no such entity)
+- fallback: if the normalized primary misses everywhere, retry once with the
+  full original string (some duos are single entities: "Simon & Garfunkel")
+
+**Title** (matters for deezer track/album lookup, esp. radio ICY):
+- strip bracketed suffixes `(Remix)`, `[Radio Edit]`, `(feat. X)`, `(Live ...)` —
+  search engines match better on the canonical title; display keeps the raw one
+- radio ICY often jams everything into `Artist - Title (X Remix)` as ONE string —
+  the existing ` - ` split already handles that, normalization then applies to both halves
+
+Cache keys always use the NORMALIZED artist (plus mbid once known) —
+`Artist_Name` and `Artist Name` must hit the same entry.
+
 ### Stage 1 — resolve entity (mbid)
 
 ```

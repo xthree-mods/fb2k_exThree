@@ -37,6 +37,11 @@ the cascade design in `docs/artist-bio-research.md`. Key conclusions:
 
 Implementation steps:
 
+0. input normalization (`normArtist`/`normTitle`) — split multi-artist
+   strings on feat/ft/&/,/;/| keep PRIMARY (retry full string on miss —
+   "Simon & Garfunkel" is one entity); snake_case `Artist_Name` -> spaces;
+   strip `(Remix)`/`[Edit]` brackets from title for lookups; skip fetch for
+   Various Artists; cache keys use the normalized form
 1. MB search limit 5 + score/type pick (exact match preferred) — cache
    mbid by normalized name; negative-cache 1d
 2. MB lookup `inc=url-rels` -> wikidata QID / direct wikipedia URL
@@ -50,7 +55,6 @@ Implementation steps:
 
 Open verification questions listed at the end of the research doc.
 
-## DSP ideas
 
 ## DSP ideas
 
