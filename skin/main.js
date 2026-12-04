@@ -1668,12 +1668,8 @@ function drawHomeSide(gr, c) {
     if (bioBar)
         drawScrollBar(gr, bioBar.x, bioBar.y, bioBar.h, hiBioLines.length, rows, bioScroll);
     if (bio.indexOf('no bio found') === 0) {
-        // dead space where the bio would be -> make the case for the API fund
+        // dead space where the bio would be -> support button
         const btnH = 26, bx = c.x + 10, by = c.y + c.h - 8 - btnH;
-        wrapText(gr, ABOUT_NOTES[0], F.ui, w - 6).slice(0, 3)
-            .forEach((t, i) => drawSelText(gr, t, F.ui, C.dim,
-                c.x + 10, by - 10 - 3 * lineH + i * lineH, w - 6, lineH,
-                DT_LEFT | DT_VCENTER | DT_SINGLELINE));
         aboutBtnRect = drawCtaBtn(gr, bx, by, w, btnH, '\u2615 Support API Fund', aboutBtnHover);
     }
 }
