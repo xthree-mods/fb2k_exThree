@@ -2,24 +2,6 @@
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/xthree)
 
-### 🌐 API & Metadata Infrastructure Fund
-
-`ex[3]` v1.0 works out-of-the-box using free-tier API endpoints. To elevate metadata accuracy and stability, we are gathering a **$158/year** fund to launch a dedicated server-side metadata proxy:
-
-| Service / Resource | Cost ($/yr) | Impact on Metadata |
-|---|---|---|
-| **TheAudioDB Patreon Tier** | $96 | Multi-language bios (15 languages in 1 call) + high-res artwork |
-| **Last.fm API Access** | $50 | Artist bio integration, tag lookup, similar artist recommendations |
-| **Custom Domain** | $12 | Permanent dedicated API endpoint for the ex[3] proxy |
-| **Proxy Infrastructure** | $0 | Powered by Cloudflare Workers (Free tier) |
-
-**Architecture & Security:**
-The proxy server securely handles all API keys server-side (keys are never exposed in the client). It pre-aggregates MusicBrainz `inc=url-rels`, Wikidata QIDs, Discogs, and multi-language bio sources into a single, ultra-fast cached response — completely bypassing client-side rate limits.
-
-*Until the infrastructure target is reached, v1.0 continues to run 100% free using client-side calls to public endpoints (MusicBrainz, Wikidata, Deezer, Fanart.tv).*
-
-☕ **[Support the Infrastructure Fund on Ko-fi](https://ko-fi.com/xthree)**
-
 A custom, minimalist foobar2000 skin (Columns UI + Spider Monkey Panel) that turns
 foobar2000 into a clean, modern media center: compact vertical navigation rail,
 Modern-style visuals, multi-panel layout (Home, Playlist, 18-band EQ, Net Radio),
@@ -123,6 +105,25 @@ If you'd rather not run the installer:
 Want to hack on the skin? See [`contrib/README.md`](contrib/README.md) — portable
 dev environment, live-linked skin files, profile snapshots. The installer build
 build is one command (`installer/build.ps1`); releases are built by CI — see `.github/workflows/release.yml` and `AGENTS.md`.
+
+
+### 🌐 API & Metadata Infrastructure Fund
+
+`ex[3]` v1.0 works out-of-the-box using free-tier API endpoints. To elevate metadata accuracy and stability, we are gathering a **$158/year** fund to launch a dedicated server-side metadata proxy:
+
+| Service / Resource | Cost ($/yr) | Impact on Metadata |
+|---|---|---|
+| **TheAudioDB Patreon Tier** | $96 | Multi-language bios (15 languages in 1 call) + high-res artwork |
+| **Last.fm API Access** | $50 | Artist bio integration, tag lookup, similar artist recommendations |
+| **Custom Domain** | $12 | Permanent dedicated API endpoint for the ex[3] proxy |
+| **Proxy Infrastructure** | $0 | Powered by Cloudflare Workers (Free tier) |
+
+**Architecture & Security:**
+The proxy server securely handles all API keys server-side (keys are never exposed in the client). It pre-aggregates MusicBrainz `inc=url-rels`, Wikidata QIDs, Discogs, and multi-language bio sources into a single, ultra-fast cached response — completely bypassing client-side rate limits.
+
+*Until the infrastructure target is reached, v1.0 continues to run 100% free using client-side calls to public endpoints (MusicBrainz, Wikidata, Deezer, Fanart.tv).*
+
+☕ **[Support the Infrastructure Fund on Ko-fi](https://ko-fi.com/xthree)**
 
 ## Credits
 
