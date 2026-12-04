@@ -49,6 +49,34 @@ Implemented (61754f9, runtime verification pending — watch the Console
   API responses not cached (validators incl. legacy hits), UA with contact
 - TODO 4. fallback chain: discogs -> theaudiodb -> last.fm with optional
   user keys (ex3.key.* props) — not implemented yet
+
+## API key pool vs user keys (funding model)
+
+Goal: metadata works out of the box for everyone, power users can bring
+their own keys. Two tiers in a future Options view:
+
+- **Default — Community Key Pool**: project keys (TheAudioDB Patreon,
+  last.fm Pro) funded via the Ko-fi API fund; skin ships ready-to-use
+- **User Custom Key**: per-service fields in Options (window props
+  `ex3.key.tadb` / `ex3.key.lastfm` / `ex3.key.discogs`); a user key
+  always wins over the pool, keeping pool quota for everyone else
+
+CRITICAL design problem — keys in a public repo are not keys at all:
+- anything embedded in main.js is one grep away from abuse; last.fm
+  explicitly suspends shared keys (error 26), theaudiodb Patreon terms
+  assume a single project. A leaked/abused key = dead metadata for ALL
+  users, exactly what the pool is meant to avoid
+- options: (a) thin proxy — a small Cloudflare Worker / Vercel function
+  holding the keys server-side, skin calls the proxy; adds hosting but
+  keys never ship; rate-limit per IP to keep quota sane. (b) ship keys
+  obfuscated and accept the risk — NOT recommended. (c) user-keys-only,
+  no pool — zero cost but out-of-the-box experience dies
+- recommendation: (a) proxy, fallback chain stays keyless-first so a pool
+  outage degrades gracefully to wikipedia-only
+- also needed for either path: Options -> About section text — "ex[3]
+  uses a shared API key pool..." + per-service status line (key present:
+  pool/user/none)
+
 - TODO tags/similar artists still unfilled (last.fm was the source)
 
 Open verification questions listed at the end of the research doc.

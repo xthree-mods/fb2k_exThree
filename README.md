@@ -2,6 +2,8 @@
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/xthree)
 
+☕ **Support API Fund** — contributions cover the monthly metadata API keys (TheAudioDB / Last.fm Pro) that keep automatic artist bios, covers and backgrounds fetching for everyone.
+
 A custom, minimalist foobar2000 skin (Columns UI + Spider Monkey Panel) that turns
 foobar2000 into a clean, modern media center: compact vertical navigation rail,
 Modern-style visuals, multi-panel layout (Home, Playlist, 18-band EQ, Net Radio),

@@ -1503,7 +1503,10 @@ const ABOUT_PHRASES = [ // usage tips, rotated on each stop: {title, desc}
     { t: 'Languages', d: 'UI language follows the OS — the installer writes it to the profile; unsupported languages fall back to English.' },
     { t: 'Playlist', d: 'Click the playlist name to rename; the chevron switches Library/Playlists; middle-click a track for queue and sort.' },
 ];
-const ABOUT_TIP = 'Enjoying the UI? A small tip helps keep updates moving.';
+const ABOUT_NOTES = [ // rotates with the tip timer — the case for the API fund
+    'Enjoying automated metadata & clean UI? Support our API pool to keep global fetching running.',
+    'Keep metadata fast. Contributions help cover monthly API service keys (TheAudioDB / Last.fm).',
+];
 const ABOUT_STAR = 'Give us a star on GitHub';
 const GITHUB_URL = 'https://github.com/xthree-mods/fb2k_exThree';
 const SUPPORT_URL = 'https://ko-fi.com/xthree'; // donation page, opened in the default browser
@@ -1646,7 +1649,7 @@ function drawHomeAbout(gr, c, w) {
     const btnH = 26, btnGap = 6, bx = c.x + 10;
     const by = c.y + c.h - 8 - btnH;
     const sy = by - 44 - btnGap - btnH;
-    wrapText(gr, ABOUT_TIP, F.ui, w).slice(0, 2)
+    wrapText(gr, ABOUT_NOTES[aboutPhrase % ABOUT_NOTES.length], F.ui, w).slice(0, 2)
         .forEach((t, i) => drawSelText(gr, t, F.ui, C.dim,
             c.x + 10, by - 44 + i * 17, w, 17, DT_LEFT | DT_VCENTER | DT_SINGLELINE));
     const drawCta = (y, label, hov) => {
@@ -1657,7 +1660,7 @@ function drawHomeAbout(gr, c, w) {
         return { x: bx, y, w, h: btnH };
     };
     aboutStarRect = drawCta(sy, ABOUT_STAR, aboutStarHover);
-    aboutBtnRect = drawCta(by, 'Support project', aboutBtnHover);
+    aboutBtnRect = drawCta(by, '☕ Support API Fund', aboutBtnHover);
 }
 
 function wrapText(gr, text, font, w) {
