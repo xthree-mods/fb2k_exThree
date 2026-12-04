@@ -927,7 +927,30 @@ function apiCacheStore(url, j) {
 // ---- DEBUG: log all network traffic to fb2k Console (View -> Console) ----
 function netUrl(u) { return String(u).replace(/api_key=[^&]+/ig, 'api_key=***'); }
 function nlog(tag, msg) { try { console.log('[' + tag + '] ' + msg); } catch (e) {} }
+// musicbrainz rate limit (~1 req/s): serialize mb requests through a
+// spacing queue - the skin otherwise fires artist+releasegroup+url-rels
+// in parallel per track and everything gets 503-throttled. Retries
+// re-enter the queue, so bursts can never overlap. Other hosts pass through.
+const mbQ = [];
+let mbGate = null;
 function httpGetJson(url, cb, attempt, validFn) {
+    if (url.indexOf('musicbrainz.org') < 0) return httpGetJsonRaw(url, cb, attempt, validFn);
+    mbQ.push([url, cb, attempt, validFn]);
+    mbPump();
+}
+function httpGetJsonThrottled(url, cb, attempt, validFn) { httpGetJson(url, cb, attempt, validFn); }
+function mbPump() {
+    if (mbGate || !mbQ.length) return;
+    if (typeof setTimeout !== 'function') { // no timers - fire directly
+        const it = mbQ.shift();
+        httpGetJsonRaw(it[0], it[1], it[2], it[3]);
+        return;
+    }
+    const it = mbQ.shift();
+    httpGetJsonRaw(it[0], it[1], it[2], it[3]);
+    mbGate = setTimeout(() => { mbGate = null; mbPump(); }, 1100);
+}
+function httpGetJsonRaw(url, cb, attempt, validFn) {
     attempt = attempt || 1;
     if (attempt === 1) {
         apiCacheLoad();
@@ -950,7 +973,7 @@ function httpGetJson(url, cb, attempt, validFn) {
             if (j !== null && (!validFn || validFn(j))) apiCacheStore(url, j);
             if (j === null && attempt < 4 && CAN_RETRY) {
                 nlog('json', 'retry in ' + 2000 * attempt + 'ms ' + netUrl(url));
-                setTimeout(() => httpGetJson(url, cb, attempt + 1, validFn), 2000 * attempt);
+                setTimeout(() => httpGetJsonThrottled(url, cb, attempt + 1, validFn), 2000 * attempt);
                 return;
             }
             cb(j);
@@ -959,7 +982,7 @@ function httpGetJson(url, cb, attempt, validFn) {
         xhr.send();
     } catch (e) {
         nlog('json', 'THROW ' + e.message + ' ' + netUrl(url));
-        if (attempt < 4 && CAN_RETRY) setTimeout(() => httpGetJson(url, cb, attempt + 1, validFn), 2000 * attempt);
+        if (attempt < 4 && CAN_RETRY) setTimeout(() => httpGetJsonThrottled(url, cb, attempt + 1, validFn), 2000 * attempt);
         else cb(null);
     }
 }
