@@ -19,65 +19,52 @@ Design is in place: installer writes the OS UI language as ISO 639-1
 - ABOUT_PHRASES usage tips are inline English — needs the same treatment.
 
 
-## Artist bio: reliable multi-source pipeline
+## Artist metadata pipeline — bio, bg, tags (unified)
 
-Research DONE — full findings, source inventory (verified Dec 2026) and
-the cascade design in `docs/artist-bio-research.md`. Key conclusions:
+Research + source inventory: `docs/artist-bio-research.md` (verified Dec 2026).
 
-- Instability is architectural, not flaky APIs: entity resolution by wiki
-  search lottery instead of curated MusicBrainz url-rels -> wikidata QID
-  -> sitelinks chain. Also: no negative caching (retry storms), cache
-  keyed by raw name, UA lacks contact info (violates Wikimedia 2026
-  policy), en-only.
-- Keys: last.fm API is Pro-only since 2026-12-01 ($4.99/mo, key OWNER) —
-  optional user key only. theaudiodb real key = $8 Patreon — best
-  data-per-call (bios in 15 langs in one call), optional. discogs = free
-  user token, best underground coverage. Keyless backbone
-  (MB+wikidata+wikipedia) already covers ~100% mainstream.
+DONE (61754f9, runtime verification pending — watch Console `[hi]`/`[json]`):
+input normalization, MB serial queue + exact/score pick, wikidata sitelinks
+localized extracts, cache without versioning (positive 30d / negative 1d,
+validators against empty-response poisoning), UA with contact.
 
-Implemented (61754f9, runtime verification pending — watch the Console
-`[hi]`/`[json]` logs on real tracks):
+### v1.x — keyless only (current release scope)
 
-- DONE 0. input normalization (normArtist/normTitle) — multi-artist split
-  keeps PRIMARY with full-string retry, snake_case, bracket strip, VA skip;
-  space-padded slash only (AC/DC survives)
-- DONE 1-2. MB search limit 5 + exact/score pick; url-rels -> wikidata QID;
-  MB serial queue 1 req/s
-- DONE 3. wikidata sitelinks -> exact-title extract in skin language, en
-  fallback; search lottery demoted to last resort
-- DONE 5 (partial). no cache versioning, positive 30d / negative 1d, empty
-  API responses not cached (validators incl. legacy hits), UA with contact
-- TODO 4. fallback chain: discogs -> theaudiodb -> last.fm with optional
-  user keys (ex3.key.* props) — not implemented yet
+Ship with free sources only: musicbrainz + wikidata + wikipedia + deezer +
+fanart.tv + coverartarchive. No keys, nothing to fund.
 
-## API key pool vs user keys (funding model)
+- **Google "AI Overview" as a bio source — REJECTED**: it is not an API;
+  scraping google.com search HTML violates ToS, is rate-limit/captcha-walled
+  within hours at client scale, and the markup breaks monthly. The legit
+  sibling is the **Gemini API** (AI Studio): free tier exists and any user
+  can mint a key in minutes — viable as a *user custom key* source.
+  Caveats for the TODO pile: LLM bios hallucinate (confabulated facts for
+  small artists — worse than no bio), need a strict prompt ("answer only
+  if the artist is real and known; say UNKNOWN otherwise"), and generated
+  text is not a sourced bio — mark it visibly (`AI-generated` tag) if ever
+  used. Verdict: optional power-user source only, never a default.
 
-Goal: metadata works out of the box for everyone, power users can bring
-their own keys. Two tiers in a future Options view:
+### Post-release — paid sources via thin proxy + API fund
 
-- **Default — Community Key Pool**: project keys (TheAudioDB Patreon,
-  last.fm Pro) funded via the Ko-fi API fund; skin ships ready-to-use
-- **User Custom Key**: per-service fields in Options (window props
-  `ex3.key.tadb` / `ex3.key.lastfm` / `ex3.key.discogs`); a user key
-  always wins over the pool, keeping pool quota for everyone else
-
-CRITICAL design problem — keys in a public repo are not keys at all:
-- anything embedded in main.js is one grep away from abuse; last.fm
-  explicitly suspends shared keys (error 26), theaudiodb Patreon terms
-  assume a single project. A leaked/abused key = dead metadata for ALL
-  users, exactly what the pool is meant to avoid
-- options: (a) thin proxy — a small Cloudflare Worker / Vercel function
-  holding the keys server-side, skin calls the proxy; adds hosting but
-  keys never ship; rate-limit per IP to keep quota sane. (b) ship keys
-  obfuscated and accept the risk — NOT recommended. (c) user-keys-only,
-  no pool — zero cost but out-of-the-box experience dies
-- recommendation: (a) proxy, fallback chain stays keyless-first so a pool
-  outage degrades gracefully to wikipedia-only
-- also needed for either path: Options -> About section text — "ex[3]
-  uses a shared API key pool..." + per-service status line (key present:
-  pool/user/none)
-
-- TODO tags/similar artists still unfilled (last.fm was the source)
+- **Proxy** (Cloudflare Worker / Vercel function): keys live server-side,
+  skin calls the proxy, per-IP rate limit protects quota. Keys NEVER ship
+  in the repo — anything embedded in main.js is one grep away from abuse;
+  last.fm suspends shared keys (error 26), and a dead key = dead metadata
+  for ALL users. Keyless cascade stays first in the chain so a proxy/pool
+  outage degrades gracefully to wikipedia-only.
+- **Pool services through the proxy**: theaudiodb Patreon key (bios in 15
+  languages in ONE call — best data-per-call), last.fm Pro key (bio + tags
+  + similar artists — revives the tags/similar feature, currently unfilled),
+  discogs token (free but personal — proxy can hold a project token;
+  best underground coverage).
+- **User Custom Key tier** (Options view): per-service fields stored in
+  window props `ex3.key.tadb` / `ex3.key.lastfm` / `ex3.key.discogs` /
+  `ex3.key.gemini`; a user key always wins over the pool, keeping pool
+  quota for everyone else. Options -> About: "ex[3] uses a shared API key
+  pool..." + per-service status line (key: pool/user/none).
+- Proxy API surface sketch: `GET /bio?artist=...&lang=xx` -> aggregated
+  `{bio, tags[], similar[], src}` with server-side cascade + cache
+  (cloudflare KV / vercel edge config), so clients stay thin.
 
 Open verification questions listed at the end of the research doc.
 
