@@ -19,33 +19,38 @@ Design is in place: installer writes the OS UI language as ISO 639-1
 - ABOUT_PHRASES usage tips are inline English — needs the same treatment.
 
 
-## Artist bio: localization + multi-source search (research)
+## Artist bio: reliable multi-source pipeline
 
-Current state (034631e): bio = Wikipedia intro extract, ENGLISH ONLY for
-now; mbid = MusicBrainz artist search (feeds fanart.tv). Last.fm
-artist.getInfo went Pro-only upstream (error 33, 403), theaudiodb demo
-key 123 is dead (404). Think through:
+Research DONE — full findings, source inventory (verified Dec 2026) and
+the cascade design in `docs/artist-bio-research.md`. Key conclusions:
 
-- **Localized bio**: how to do non-en bios right. Naive per-lang wiki
-  search has entity-mismatch risk and thin coverage. Proper path:
-  resolve the Wikidata entity once (from the en hit or the MusicBrainz
-  artist relation), then read the sitelink in the skin language - correct
-  article guaranteed, falls back to en when the lang edition has no
-  article. Alternative: translate the en bio - needs a translation API
-  (costs money, quality varies).
-- **Multi-source search**: design a cascade/merge over every viable
-  source - wikipedia, wikidata, musicbrainz, last.fm, theaudiodb,
-  discogs (free personal token, has artist profile text), deezer.
-  Per-field merge priority (bio longest-first? tags from where?), per-source
-  caching keys, rate-limit budgets (musicbrainz 1 req/s).
-- **Which keys to pay for**: inventory + prices -
-  last.fm Pro (artist.getInfo is now Pro-gated - check current terms/price),
-  theaudiodb (registered key required; free tier vs patreon tier - check
-  what still works), discogs (free but rate-limited), fanart.tv (free key
-  is fine), deezer/wikipedia/wikidata/musicbrainz (free, no key).
-  Decision: ship keyless defaults + optional user-supplied keys in config,
-  or pay for a project key - and which one gives the best bio/tags/similar
-  per dollar.
+- Instability is architectural, not flaky APIs: entity resolution by wiki
+  search lottery instead of curated MusicBrainz url-rels -> wikidata QID
+  -> sitelinks chain. Also: no negative caching (retry storms), cache
+  keyed by raw name, UA lacks contact info (violates Wikimedia 2026
+  policy), en-only.
+- Keys: last.fm API is Pro-only since 2026-12-01 ($4.99/mo, key OWNER) —
+  optional user key only. theaudiodb real key = $8 Patreon — best
+  data-per-call (bios in 15 langs in one call), optional. discogs = free
+  user token, best underground coverage. Keyless backbone
+  (MB+wikidata+wikipedia) already covers ~100% mainstream.
+
+Implementation steps:
+
+1. MB search limit 5 + score/type pick (exact match preferred) — cache
+   mbid by normalized name; negative-cache 1d
+2. MB lookup `inc=url-rels` -> wikidata QID / direct wikipedia URL
+   (serialize MB calls at 1 req/s)
+3. wikidata sitelinks -> fetch intro extract in skin language, fallback
+   en (kills the en-only limitation AND the entity-mismatch risk)
+4. fallback chain: discogs -> theaudiodb -> last.fm, each enabled by an
+   optional user key in config
+5. cache rework: key by mbid, positive 30d / negative 1d, per-field src
+   tag; UA with repo contact everywhere; honor Retry-After
+
+Open verification questions listed at the end of the research doc.
+
+## DSP ideas
 
 ## DSP ideas
 
