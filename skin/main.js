@@ -1255,13 +1255,16 @@ function hiApply(info, seq) {
     if (!hiBgImg) hiFetchDeezer(ar);
     window.Repaint();
 }
+// deezer serves a grey-silhouette stock image when an artist/album has no
+// picture - recognizable by the empty hash in the cdn url (double slash)
+function deezerNoPic(u) { return /images\/[a-z]+\/\//.test(u); }
 function hiFetchDeezer(nameRaw) {
     // Deezer artist photo — free, no key, reliable CDN (fanart.tv is flaky)
     const name = normArtist(nameRaw).primary || nameRaw;
     httpGetJson('https://api.deezer.com/search/artist?q=' + encodeURIComponent(name), j => {
         const a = j && j.data && j.data[0];
         const pic = a && (a.picture_xl || a.picture_big || a.picture_medium || a.picture);
-        if (pic) dlImage(pic, 'bg',
+        if (pic && !deezerNoPic(pic)) dlImage(pic, 'bg',
             img => {
             if (name !== hiArtist || !img || hiBgImg) {
                 nlog('hi', 'bg cb REJECT name="' + name + '" now="' + hiArtist + '" img=' + !!img + ' taken=' + !!hiBgImg); return;
@@ -1311,7 +1314,7 @@ function hiFetchDeezerTrack(arRaw, tiRaw) {
             const c = t.album && (t.album.cover_xl || t.album.cover_big);
             if (c) { pic = c; break; }
         }
-        if (pic) dlImage(pic, 'caa',
+        if (pic && !deezerNoPic(pic)) dlImage(pic, 'caa',
             img => {
                 if (ar !== hiArtist || !img || hiCaaImg) {
                     nlog('hi', 'caa(track) cb REJECT ar="' + ar + '" now="' + hiArtist + '" img=' + !!img + ' taken=' + !!hiCaaImg); return;
@@ -1328,7 +1331,7 @@ function hiFetchDeezerAlbum(arRaw, alRaw) {
         const list = j && j.data || [];
         let pic = '';
         for (const a of list) { if (a.cover_xl || a.cover_big) { pic = a.cover_xl || a.cover_big; break; } }
-        if (pic) dlImage(pic, 'caa',
+        if (pic && !deezerNoPic(pic)) dlImage(pic, 'caa',
             img => {
                 if (ar !== hiArtist || al !== hiAlbum || !img || hiCaaImg) {
                     nlog('hi', 'caa cb REJECT ar="' + ar + '/' + al + '" now="' + hiArtist + '/' + hiAlbum + '" img=' + !!img + ' taken=' + !!hiCaaImg); return;
