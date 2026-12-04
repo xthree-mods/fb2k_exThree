@@ -1159,11 +1159,15 @@ function hiFetchWikiRels(name, info, rels, done) {
 function hiWikiExtract(host, title, info, done) {
     // exact-title fetch — zero ambiguity, no search lottery
     httpGetJson('https://' + host + '/w/api.php?action=query&format=json' +
-        '&prop=extracts&exintro=1&explaintext=1&redirects=1' +
+        '&prop=extracts%7Cpageprops&exintro=1&explaintext=1&redirects=1' +
         '&titles=' + encodeURIComponent(title), function (j) {
         const pages = j && j.query && j.query.pages;
         if (pages) for (const k in pages) {
-            const ex = pages[k].extract;
+            const pg = pages[k];
+            if (pg.pageprops && pg.pageprops.disambiguation !== undefined) {
+                nlog('hi', 'wiki REJECT disambiguation "' + title + '"'); continue;
+            }
+            const ex = pg.extract;
             if (ex) { info.bio = ex.replace(/\n{3,}/g, '\n\n').trim(); break; }
         }
         nlog('hi', 'wiki extract [' + host + '] ' + (info.bio ? info.bio.length + 'ch' : 'EMPTY') + ' "' + title + '"');
@@ -1176,8 +1180,8 @@ function hiFetchWikiSearch(name, info, done) {
     // sharing its name with a swimsuit/city/film still resolves correctly;
     // an undescribed article is only trusted at rank 1
     httpGetJson('https://' + lang + '.wikipedia.org/w/api.php?action=query&format=json' +
-        '&prop=extracts%7Cdescription&exintro=1&explaintext=1&redirects=1' +
-        '&generator=search&gsrlimit=3&gsrsearch=' + encodeURIComponent(name), function (j2) {
+        '&prop=extracts%7Cdescription%7Cpageprops&exintro=1&explaintext=1&redirects=1' +
+        '&generator=search&gsrlimit=3&gsrsearch=' + encodeURIComponent(name + ' musician OR band'), function (j2) {
         const pages = j2 && j2.query && j2.query.pages;
         if ((!pages || !Object.keys(pages).length) && lang !== 'en') {
             hiFetchWikiSearchEn(name, info, done); return;
@@ -1188,21 +1192,26 @@ function hiFetchWikiSearch(name, info, done) {
 }
 function hiFetchWikiSearchEn(name, info, done) {
     httpGetJson('https://en.wikipedia.org/w/api.php?action=query&format=json' +
-        '&prop=extracts&exintro=1&explaintext=1&redirects=1' +
-        '&generator=search&gsrlimit=3&gsrsearch=' + encodeURIComponent(name), function (j2) {
+        '&prop=extracts%7Cdescription%7Cpageprops&exintro=1&explaintext=1&redirects=1' +
+        '&generator=search&gsrlimit=3&gsrsearch=' + encodeURIComponent(name + ' musician OR band'), function (j2) {
         hiWikiPickSearch(j2 && j2.query && j2.query.pages, info);
         done();
     }, 1, function (j2) { return !!(j2 && j2.query && j2.query.pages); });
 }
 function hiWikiPickSearch(pages, info) {
+    // strict when the artist is already MB-resolved: a correct entity without
+    // a wiki sitelink means there IS no article - only accept clearly-musical
+    // pages. Undescribed rank-1 trust is only for totally unresolved names
+    const strict = !!info.mbid;
     const list = pages ? Object.keys(pages).map(function (k) { return pages[k]; }) : [];
     list.sort(function (a, b) { return (a.index || 99) - (b.index || 99); });
-    const MUSICAL = /band|musician|singer|rapper|\bdj\b|group|duo|orchestr|composer|vocalist|guitarist|drummer|rock|pop|jazz|metal|punk|hip hop|soul|blues|folk|country|techno|electronic/;
+    const MUSICAL = /band|musician|singer|rapper|\bdj\b|group|duo|orchestr|composer|vocalist|guitarist|drummer|rock|pop|jazz|metal|punk|hip hop|soul|blues|folk|country|techno|electronic|музык|группа|исполнитель|певец|певица|рок|рэп|диджей/;
     for (let i = 0; i < list.length; i++) {
         const pg = list[i];
         if (!pg.extract) continue;
+        if (pg.pageprops && pg.pageprops.disambiguation !== undefined) continue;
         const desc = (pg.description || '').toLowerCase();
-        if (MUSICAL.test(desc) || (!desc && pg === list[0])) {
+        if (MUSICAL.test(desc) || (!strict && !desc && pg === list[0])) {
             info.bio = pg.extract.replace(/\n{3,}/g, '\n\n').trim();
             return true;
         }

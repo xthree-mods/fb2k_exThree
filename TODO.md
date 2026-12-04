@@ -18,6 +18,25 @@ Design is in place: installer writes the OS UI language as ISO 639-1
   (may need font fallback for ja/ko/zh — check F.* font creation).
 - ABOUT_PHRASES usage tips are inline English — needs the same treatment.
 
+## DSP ideas
+
+- **Crossfade toggle** (interesting): stock Crossfader DSP can be
+  added/removed via `config.fb2k-dsp` presets — same mechanism as the EQ
+  blob swap; fade params only in its own prefs dialog.
+- **WOW replacement** (research): `foo_dsp_fsurround` (spatial widen) for
+  WOW 3D; bass via `foo_dsp_effect` (Dolby HP/crossfeed/bass boost) or a
+  VST host (`foo_vst` + free widener/enhancer). Skin can toggle chain
+  membership only; params live in each DSP's own dialog.
+- ~~EQ autolevels~~ — doubtful feature: ReplayGain only attenuates, no
+  real win. Candidates for removal: `ex3.autolvl`, `ex3.avlbase` props.
+
+## Light theme (idea)
+
+Auto accent now handles the colour side; a light skin variant needs:
+inverted `C` palette (bg/track/side/fg), darkening pass for too-LIGHT
+extracted accents (mirror of the current lift in `accentFromImage`),
+`contrastOn` already covers fg-on-accent. Trigger could reuse the same
+luminance test — light art -> light theme.
 
 ## Artist metadata pipeline — bio, bg, tags (unified)
 
@@ -69,26 +88,6 @@ fanart.tv + coverartarchive. No keys, nothing to fund.
 Open verification questions listed at the end of the research doc.
 
 
-## DSP ideas
-
-- **Crossfade toggle** (interesting): stock Crossfader DSP can be
-  added/removed via `config.fb2k-dsp` presets — same mechanism as the EQ
-  blob swap; fade params only in its own prefs dialog.
-- **WOW replacement** (research): `foo_dsp_fsurround` (spatial widen) for
-  WOW 3D; bass via `foo_dsp_effect` (Dolby HP/crossfeed/bass boost) or a
-  VST host (`foo_vst` + free widener/enhancer). Skin can toggle chain
-  membership only; params live in each DSP's own dialog.
-- ~~EQ autolevels~~ — doubtful feature: ReplayGain only attenuates, no
-  real win. Candidates for removal: `ex3.autolvl`, `ex3.avlbase` props.
-
-## Light theme (idea)
-
-Auto accent now handles the colour side; a light skin variant needs:
-inverted `C` palette (bg/track/side/fg), darkening pass for too-LIGHT
-extracted accents (mirror of the current lift in `accentFromImage`),
-`contrastOn` already covers fg-on-accent. Trigger could reuse the same
-luminance test — light art -> light theme.
-
 ## Home bg pipeline — needs logging debug session
 
 Symptom (as of b4fd40e): bg now arrives ~5s late sometimes, and sometimes
@@ -115,12 +114,4 @@ being swallowed (workaround: defer via setTimeout 0).
 ## Pending verification / cleanup
 
 - Native-EQ sync from `config.fb2k-dsp` — runtime test still needed.
-
-## Release pipeline — GitHub Actions — DONE
-
-`.github/workflows/release.yml`: по тегу `v*` и вручную (workflow_dispatch).
-windows-latest → winget Inno Setup 7 → `fetch-components.ps1` (качает cui/smp
-по прямым URL из `installer/components/manifest.json`; openhacks_mod закоммичен
-— наш билд, 86 KB) → `build.ps1 -Version <tag>` → artifact + GitHub Release
-(`ex3-setup-v<x.y.z>.exe`, release notes auto).
 
