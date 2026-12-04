@@ -1667,6 +1667,25 @@ function drawHomeSide(gr, c) {
     bioBar = hiBioLines.length > rows ? { x: c.x + HOME_SIDE_W - 4, y: ty, h: c.y + c.h - ty, rows } : null;
     if (bioBar)
         drawScrollBar(gr, bioBar.x, bioBar.y, bioBar.h, hiBioLines.length, rows, bioScroll);
+    if (bio === 'no bio found') {
+        // dead space where the bio would be -> make the case for the API fund
+        const btnH = 26, bx = c.x + 10, by = c.y + c.h - 8 - btnH;
+        wrapText(gr, ABOUT_NOTES[0], F.ui, w - 6).slice(0, 3)
+            .forEach((t, i) => drawSelText(gr, t, F.ui, C.dim,
+                c.x + 10, by - 10 - 3 * lineH + i * lineH, w - 6, lineH,
+                DT_LEFT | DT_VCENTER | DT_SINGLELINE));
+        aboutBtnRect = drawCtaBtn(gr, bx, by, w, btnH, '\u2615 Support API Fund', aboutBtnHover);
+    }
+}
+
+// support/star button painter shared by the stopped-state about block
+// and the no-bio-found placeholder in the artist sidebar
+function drawCtaBtn(gr, bx, y, w, btnH, label, hov) {
+    gr.FillSolidRect(bx, y, w, btnH, hov ? accent() : C.track);
+    if (!hov) gr.DrawRect(bx, y, w - 1, btnH - 1, 1, accent());
+    gr.GdiDrawText(label, F.ui, hov ? contrastOn(accent()) : C.fg,
+        bx, y, w, btnH, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    return { x: bx, y, w, h: btnH };
 }
 
 // stopped-state sidebar: rotating tribute phrase + support CTA (replaces artist info)
@@ -1691,13 +1710,7 @@ function drawHomeAbout(gr, c, w) {
     wrapText(gr, ABOUT_NOTES[aboutPhrase % ABOUT_NOTES.length], F.ui, w).slice(0, 2)
         .forEach((t, i) => drawSelText(gr, t, F.ui, C.dim,
             c.x + 10, by - 44 + i * 17, w, 17, DT_LEFT | DT_VCENTER | DT_SINGLELINE));
-    const drawCta = (y, label, hov) => {
-        gr.FillSolidRect(bx, y, w, btnH, hov ? accent() : C.track);
-        if (!hov) gr.DrawRect(bx, y, w - 1, btnH - 1, 1, accent());
-        gr.GdiDrawText(label, F.ui, hov ? contrastOn(accent()) : C.fg,
-            bx, y, w, btnH, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-        return { x: bx, y, w, h: btnH };
-    };
+    const drawCta = (y, label, hov) => drawCtaBtn(gr, bx, y, w, btnH, label, hov);
     aboutStarRect = drawCta(sy, ABOUT_STAR, aboutStarHover);
     aboutBtnRect = drawCta(by, '☕ Support API Fund', aboutBtnHover);
 }
