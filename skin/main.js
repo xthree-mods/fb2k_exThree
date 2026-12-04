@@ -1280,7 +1280,11 @@ function hiApply(info, seq) {
 }
 // deezer serves a grey-silhouette stock image when an artist/album has no
 // picture - recognizable by the empty hash in the cdn url (double slash)
-function deezerNoPic(u) { return /images\/[a-z]+\/\//.test(u); }
+function deezerNoPic(u) {
+    return /images\/[a-z]+\/\//.test(u) ||
+        u.indexOf('d41d8cd98f00b204e9800998ecf8427e') >= 0 || // md5('') = the stock silhouette itself
+        u.indexOf('0a2eef8eb72c2284114e95614aadbb8a') >= 0;   // no-photo artist hash, 302s to it
+}
 function hiFetchDeezer(nameRaw) {
     // Deezer artist photo — free, no key, reliable CDN (fanart.tv is flaky)
     const name = normArtist(nameRaw).primary || nameRaw;
