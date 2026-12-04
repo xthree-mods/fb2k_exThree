@@ -35,23 +35,21 @@ the cascade design in `docs/artist-bio-research.md`. Key conclusions:
   user token, best underground coverage. Keyless backbone
   (MB+wikidata+wikipedia) already covers ~100% mainstream.
 
-Implementation steps:
+Implemented (61754f9, runtime verification pending — watch the Console
+`[hi]`/`[json]` logs on real tracks):
 
-0. input normalization (`normArtist`/`normTitle`) — split multi-artist
-   strings on feat/ft/&/,/;/| keep PRIMARY (retry full string on miss —
-   "Simon & Garfunkel" is one entity); snake_case `Artist_Name` -> spaces;
-   strip `(Remix)`/`[Edit]` brackets from title for lookups; skip fetch for
-   Various Artists; cache keys use the normalized form
-1. MB search limit 5 + score/type pick (exact match preferred) — cache
-   mbid by normalized name; negative-cache 1d
-2. MB lookup `inc=url-rels` -> wikidata QID / direct wikipedia URL
-   (serialize MB calls at 1 req/s)
-3. wikidata sitelinks -> fetch intro extract in skin language, fallback
-   en (kills the en-only limitation AND the entity-mismatch risk)
-4. fallback chain: discogs -> theaudiodb -> last.fm, each enabled by an
-   optional user key in config
-5. cache rework: key by mbid, positive 30d / negative 1d, per-field src
-   tag; UA with repo contact everywhere; honor Retry-After
+- DONE 0. input normalization (normArtist/normTitle) — multi-artist split
+  keeps PRIMARY with full-string retry, snake_case, bracket strip, VA skip;
+  space-padded slash only (AC/DC survives)
+- DONE 1-2. MB search limit 5 + exact/score pick; url-rels -> wikidata QID;
+  MB serial queue 1 req/s
+- DONE 3. wikidata sitelinks -> exact-title extract in skin language, en
+  fallback; search lottery demoted to last resort
+- DONE 5 (partial). no cache versioning, positive 30d / negative 1d, empty
+  API responses not cached (validators incl. legacy hits), UA with contact
+- TODO 4. fallback chain: discogs -> theaudiodb -> last.fm with optional
+  user keys (ex3.key.* props) — not implemented yet
+- TODO tags/similar artists still unfilled (last.fm was the source)
 
 Open verification questions listed at the end of the research doc.
 

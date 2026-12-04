@@ -57,6 +57,15 @@ deploy-skin.ps1 to re-link.
   buttons fading in 3s after stop: "Give us a star on GitHub"
   (`GITHUB_URL`) and "Support project" (`SUPPORT_URL` = ko-fi) — both via
   `openUrl()` (WScript.Shell + try/catch logging through `nlog`).
+- Artist bio pipeline (`hiFetch*`): normArtist/normTitle input normalization
+  (multi-artist split keeps PRIMARY + full-string retry, snake_case, bracket
+  strip, VA skip) -> MusicBrainz serial queue 1 req/s (search limit 5,
+  exact/score pick) -> url-rels -> wikidata QID -> sitelinks -> exact-title
+  wiki extract in the skin language (en fallback; full-text search = last
+  resort). Cache `profile/ex3/cache/meta/`: per-artist json positive 30d /
+  negative-miss 1d, `_api.json` URL cache stores only validator-passed
+  responses — wipe the dir manually when the format changes. Design +
+  source inventory: `docs/artist-bio-research.md`.
 - Playlist view source switch (`plSrc` 'pl'|'lib'): chevron dropdown =
   Library | playlists | + New; sidebar header reads `Library`/`Playlist`.
   Sidebar items support `dis: () => bool` (greyed, no hover, click blocked).
