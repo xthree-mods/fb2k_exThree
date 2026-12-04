@@ -1527,7 +1527,7 @@ if (HAS_MAIN)
         if (view === 'home' && (fb.IsPlaying || fb.IsPaused)) {
             sideMarqOff++;
             const c = contentRect();
-            window.RepaintRect(c.x, c.y, HOME_SIDE_W, 40);
+            window.RepaintRect(c.x, c.y, HOME_SIDE_W, 150);
         } else if (view === 'home' && !fb.IsPlaying && !fb.IsPaused) {
             const now = Date.now();
             let dirty = false;
@@ -1665,7 +1665,23 @@ function drawHomeSide(gr, c) {
         ty += n * lineH + 4;
     };
     block(hiTitle, C.fg, 4);
-    block(hiAlbum + (hiYear ? ' (' + hiYear + ')' : ''), C.dim, 3);
+    // album: single line, marquee on overflow - unbreakable one-word titles
+    // (Decksandrumsandrockandroll) just ellipsis-crop when wrapped
+    const albText = hiAlbum + (hiYear ? ' (' + hiYear + ')' : '');
+    if (albText) {
+        if (gr.CalcTextWidth(albText, F.ui, true) > w - 6) {
+            const s = albText + '   |   ';
+            const fit = Math.max(4, Math.floor((w - 6) /
+                (gr.CalcTextWidth(s, F.ui, true) / s.length)));
+            gr.GdiDrawText((s + s + s).substr(sideMarqOff % s.length, fit + 2),
+                F.ui, C.dim, c.x + 10, ty, w - 6, lineH,
+                DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+        } else {
+            drawSelText(gr, albText, F.ui, C.dim, c.x + 10, ty, w - 6, lineH,
+                DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+        }
+        ty += lineH + 4;
+    }
     const tags = hiInfo && hiInfo.tags && hiInfo.tags.length
         ? hiInfo.tags.slice(0, 6).join(' \u00b7 ') : hiGenre;
     block(tags, accent(), 5);
