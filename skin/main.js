@@ -927,29 +927,30 @@ function apiCacheStore(url, j) {
 // ---- DEBUG: log all network traffic to fb2k Console (View -> Console) ----
 function netUrl(u) { return String(u).replace(/api_key=[^&]+/ig, 'api_key=***'); }
 function nlog(tag, msg) { try { console.log('[' + tag + '] ' + msg); } catch (e) {} }
-function httpGetJson(url, cb, attempt) {
+function httpGetJson(url, cb, attempt, validFn) {
     attempt = attempt || 1;
     if (attempt === 1) {
         apiCacheLoad();
         const hit = apiCache[url];
-        if (hit && Date.now() - hit.t < API_TTL) {
+        if (hit && validFn && !validFn(hit.j)) delete apiCache[url]; // legacy poisoned entry
+        else if (hit && Date.now() - hit.t < API_TTL) {
             nlog('json', 'cache HIT ' + netUrl(url)); cb(hit.j); return;
         }
-        if (hit) delete apiCache[url];
+        else if (hit) delete apiCache[url];
     }
     try {
         const xhr = new ActiveXObject('Microsoft.XMLHTTP');
         xhr.open('GET', url, true);
-        try { xhr.setRequestHeader('User-Agent', 'ex3-skin/1.0'); } catch (e) {}
+        try { xhr.setRequestHeader('User-Agent', 'ex3-fb2k-skin/1.0 (https://github.com/xthree-mods/fb2k_exThree)'); } catch (e) {}
         xhr.onreadystatechange = function () {
             if (xhr.readyState !== 4) return;
             let j = null;
             try { if (xhr.status === 200) j = JSON.parse(xhr.responseText); } catch (e) {}
             nlog('json', 'status=' + xhr.status + ' json=' + (j !== null) + ' try=' + attempt + ' ' + netUrl(url));
-            if (j !== null) apiCacheStore(url, j);
+            if (j !== null && (!validFn || validFn(j))) apiCacheStore(url, j);
             if (j === null && attempt < 4 && CAN_RETRY) {
                 nlog('json', 'retry in ' + 2000 * attempt + 'ms ' + netUrl(url));
-                setTimeout(() => httpGetJson(url, cb, attempt + 1), 2000 * attempt);
+                setTimeout(() => httpGetJson(url, cb, attempt + 1, validFn), 2000 * attempt);
                 return;
             }
             cb(j);
@@ -958,7 +959,7 @@ function httpGetJson(url, cb, attempt) {
         xhr.send();
     } catch (e) {
         nlog('json', 'THROW ' + e.message + ' ' + netUrl(url));
-        if (attempt < 4 && CAN_RETRY) setTimeout(() => httpGetJson(url, cb, attempt + 1), 2000 * attempt);
+        if (attempt < 4 && CAN_RETRY) setTimeout(() => httpGetJson(url, cb, attempt + 1, validFn), 2000 * attempt);
         else cb(null);
     }
 }
@@ -1014,59 +1015,204 @@ function dlImage(url, tag, cb, attempt) {
     } catch (e) { nlog('img', 'THROW ' + e.message + ' ' + netUrl(url)); retry(); }
 }
 
-function hiFetch(name) {
+// ---------- artist/title normalization (research: docs/artist-bio-research.md) ----------
+// Real-world tags are dirty: multi-artist strings, snake_case, bracket junk.
+// Display keeps the raw string; lookups use the normalized form.
+function normArtist(raw) {
+    let s = (raw || '').replace(/\s+/g, ' ').trim();
+    if (!s) return { primary: '', full: '', skip: true };
+    if (/^(various artists?|v\.?\s?a\.?|soundtrack|ost)$/i.test(s))
+        return { primary: s, full: s, skip: true };
+    // snake_case: underscores and no spaces -> Artist_Name becomes Artist Name
+    if (s.indexOf('_') >= 0 && s.indexOf(' ') < 0) s = s.replace(/_+/g, ' ').trim();
+    // strip ONE trailing bracket group: "Name (Remastered)" -> "Name"
+    const stripped = s.replace(/\s*[\(\[][^\)\]]*[\)\]]\s*$/, '').trim();
+    if (stripped) s = stripped;
+    // multi-artist split — keep the PRIMARY; duos that are one entity
+    // (Simon & Garfunkel) recover via the full-string retry on miss.
+    // Slash only splits when space-padded — AC/DC must survive
+    const parts = s.split(/\s+(?:feat\.?|ft\.?|featuring|vs\.?|x|with)\s+|\s*[&,;|]\s*|\s+\/\s+/i);
+    const primary = (parts[0] || '').trim();
+    return { primary: primary || s, full: s, skip: false };
+}
+function normTitle(raw) {
+    // strip bracketed suffixes for lookups: (Remix), [Radio Edit], (feat. X)...
+    let t = (raw || '').replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '').replace(/\s+/g, ' ').trim();
+    return t || (raw || '').trim();
+}
+
+// ---------- MusicBrainz serial queue — hard 1 req/s policy ----------
+const mbQueue = [];
+let mbBusy = false;
+function mbGet(url, cb, validFn) {
+    mbQueue.push([url, cb, validFn]);
+    if (!mbBusy) mbNext();
+}
+function mbNext() {
+    const it = mbQueue.shift();
+    if (!it) { mbBusy = false; return; }
+    mbBusy = true;
+    httpGetJson(it[0], function (j) {
+        it[1](j);
+        if (CAN_RETRY) setTimeout(mbNext, 1100); else mbNext();
+    }, 1, it[2]);
+}
+function mbPick(artists, name) {
+    // exact (sort-)name match beats everything; otherwise trust the search
+    // score, with a small bonus for Group/Person over other entity types
+    if (!artists || !artists.length) return null;
+    const norm = function (x) { return (x || '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+    const want = norm(name);
+    let best = null, bestScore = -1;
+    for (let i = 0; i < artists.length; i++) {
+        const a = artists[i];
+        const exact = norm(a.name) === want || norm(a['sort-name']) === want;
+        const sc = (a.score || 0) + (exact ? 100 : 0) +
+            (a.type === 'Group' || a.type === 'Person' ? 5 : 0);
+        if (sc > bestScore) { bestScore = sc; best = a; }
+    }
+    return best && bestScore >= 70 ? best : null;
+}
+
+function hiFetch(nameRaw) {
     const seq = ++hiSeq;
+    const nm = normArtist(nameRaw);
+    if (nm.skip) {
+        hiStore({ name: nameRaw, bio: '', mbid: '', tags: [], similar: [], img: '', fanart: '', miss: true },
+            nameRaw, 'skip', seq);
+        return;
+    }
+    hiFetchChain(nm.primary, nm.full !== nm.primary ? nm.full : '', seq);
+}
+function hiFetchChain(name, altName, seq) {
+    // bio cache keyed by the normalized name; positive 30d, negative (miss) 1d.
+    // No version field — wipe the cache dir manually when the format changes
     try {
         const cf = hiCacheFile(name);
         if (utils.FileExists(cf)) {
             const j = JSON.parse(utils.ReadTextFile(cf, 65001));
-            if (j && j.v === 3 && j.bio && Date.now() - (j.ts || 0) < BIO_TTL) { hiApply(j, seq); return; }
-        }
-    } catch (e) {}
-    // keyless chain: Last.fm artist.getInfo went Pro-only upstream (error 33)
-    // and theaudiodb's demo key is dead — bio comes from Wikipedia (intro
-    // extract), mbid from MusicBrainz artist search (-> fanart.tv)
-    const info = { name, bio: '', mbid: '', tags: [], similar: [], img: '', fanart: '' };
-    let pending = 2;
-    const done = () => {
-        if (!--pending)
-            hiStore(info, name, (info.bio || info.mbid) ? 'wiki+mb' : 'none', seq);
-    };
-    httpGetJson('https://musicbrainz.org/ws/2/artist/?fmt=json&limit=1&query=artist%3A%22' +
-        encodeURIComponent(name.replace(/"/g, '')) + '%22', j => {
-        const a = j && j.artists && j.artists[0];
-        if (a && a.id) info.mbid = a.id;
-        done();
-    });
-    hiFetchWiki(name, info, done);
-}
-function hiFetchWiki(name, info, done) {
-    // one-shot search -> intro extract. Top-3 candidates ranked by search
-    // index: pick the first MUSICAL one (wikidata description) so a band
-    // sharing its name with a swimsuit/city/film still resolves correctly;
-    // an undescribed article is only trusted at rank 1. en-only for now -
-    // localized bio via wikidata sitelinks is a TODO item
-    httpGetJson('https://en.wikipedia.org/w/api.php?action=query&format=json' +
-        '&prop=extracts%7Cdescription&exintro=1&explaintext=1&redirects=1' +
-        '&generator=search&gsrlimit=3&gsrsearch=' + encodeURIComponent(name), j2 => {
-        const pages = j2 && j2.query && j2.query.pages;
-        const list = pages ? Object.keys(pages).map(k => pages[k]) : [];
-        list.sort((a, b) => (a.index || 99) - (b.index || 99));
-        const MUSICAL = /band|musician|singer|rapper|\bdj\b|group|duo|orchestr|composer|vocalist|guitarist|drummer|rock|pop|jazz|metal|punk|hip hop|soul|blues|folk|country|techno|electronic/;
-        for (const pg of list) {
-            if (!pg.extract) continue;
-            const desc = (pg.description || '').toLowerCase();
-            if (MUSICAL.test(desc) || (!desc && pg === list[0])) {
-                info.bio = pg.extract.replace(/\n{3,}/g, '\n\n').trim();
-                break;
+            if (j) {
+                const ttl = j.bio ? BIO_TTL : 864e5;
+                if (Date.now() - (j.ts || 0) < ttl) { hiApply(j, seq); return; }
             }
         }
+    } catch (e) {}
+    const info = { name: name, bio: '', mbid: '', tags: [], similar: [], img: '', fanart: '' };
+    const finish = function () {
+        // retry once with the full multi-artist string when the primary
+        // missed completely — some duos are a single entity (Simon & Garfunkel)
+        if (!info.bio && !info.mbid && altName) {
+            nlog('hi', 'primary missed, retry full: "' + altName + '"');
+            hiFetchChain(altName, '', seq); return;
+        }
+        hiStore(info, name, (info.bio || info.mbid) ? 'mb+wiki' : 'none', seq);
+    };
+    // Stage 1+2: MusicBrainz search -> pick -> url-rels lookup
+    mbGet('https://musicbrainz.org/ws/2/artist/?fmt=json&limit=5&query=artist%3A%22' +
+        encodeURIComponent(name.replace(/"/g, '')) + '%22', function (j) {
+        const a = mbPick(j && j.artists, name);
+        if (a && a.id) {
+            info.mbid = a.id;
+            nlog('hi', 'mbid=' + a.id + ' (' + (a.name || '') + ')');
+        }
+        if (!info.mbid) { hiFetchWikiRels(name, info, null, finish); return; }
+        mbGet('https://musicbrainz.org/ws/2/artist/' + info.mbid +
+            '?inc=url-rels&fmt=json', function (j2) {
+            let qid = '', wikiUrl = '';
+            const rels = j2 && j2.relations;
+            if (rels) for (let i = 0; i < rels.length; i++) {
+                const r = rels[i], res = (r.url && r.url.resource) || '';
+                const mq = /wikidata\.org\/wiki\/(Q\d+)/.exec(res);
+                if (r.type === 'wikidata' && mq) qid = mq[1];
+                else if (r.type === 'wikipedia' && !wikiUrl &&
+                    /\/\/(\w+)\.wikipedia\.org\/wiki\/[^?#]+/.test(res)) wikiUrl = res;
+            }
+            hiFetchWikiRels(name, info, { qid: qid, wikiUrl: wikiUrl }, finish);
+        }, function (j2) { return !!(j2 && j2.id); });
+    }, function (j) { return !!(j && j.artists && j.artists.length); });
+}
+// Stage 3: curated links first (wikidata sitelinks = correct localization),
+// search-based wiki resolution only as the last resort
+function hiFetchWikiRels(name, info, rels, done) {
+    const finish = function () { if (!info.bio) hiFetchWikiSearch(name, info, done); else done(); };
+    if (!rels) { finish(); return; }
+    if (rels.qid) {
+        const wl = lang === 'en' ? 'enwiki' : lang + 'wiki%7Cenwiki';
+        httpGetJson('https://www.wikidata.org/w/api.php?action=wbgetentities&format=json' +
+            '&props=sitelinks&ids=' + rels.qid + '&sitefilter=' + wl, function (j) {
+            const ent = j && j.entities && j.entities[rels.qid];
+            const sl = (ent && ent.sitelinks) || {};
+            const hit = sl[lang + 'wiki'] || sl.enwiki;
+            if (hit && hit.title) {
+                const host = (sl[lang + 'wiki'] ? lang : 'en') + '.wikipedia.org';
+                hiWikiExtract(host, hit.title, info, finish);
+            } else finish();
+        }, 1, function (j) { return !!(j && j.entities); });
+        return;
+    }
+    if (rels.wikiUrl) {
+        const m = /\/\/(\w+)\.wikipedia\.org\/wiki\/([^?#]+)/.exec(rels.wikiUrl);
+        if (m) { hiWikiExtract(m[1] + '.wikipedia.org', decodeURIComponent(m[2]).replace(/_/g, ' '), info, finish); return; }
+    }
+    finish();
+}
+function hiWikiExtract(host, title, info, done) {
+    // exact-title fetch — zero ambiguity, no search lottery
+    httpGetJson('https://' + host + '/w/api.php?action=query&format=json' +
+        '&prop=extracts&exintro=1&explaintext=1&redirects=1' +
+        '&titles=' + encodeURIComponent(title), function (j) {
+        const pages = j && j.query && j.query.pages;
+        if (pages) for (const k in pages) {
+            const ex = pages[k].extract;
+            if (ex) { info.bio = ex.replace(/\n{3,}/g, '\n\n').trim(); break; }
+        }
+        nlog('hi', 'wiki extract [' + host + '] ' + (info.bio ? info.bio.length + 'ch' : 'EMPTY') + ' "' + title + '"');
         done();
-    });
+    }, 1, function (j) { return !!(j && j.query && j.query.pages); });
+}
+function hiFetchWikiSearch(name, info, done) {
+    // last resort: full-text search lottery. Top-3 candidates ranked by search
+    // index: pick the first MUSICAL one (wikidata description) so a band
+    // sharing its name with a swimsuit/city/film still resolves correctly;
+    // an undescribed article is only trusted at rank 1
+    httpGetJson('https://' + lang + '.wikipedia.org/w/api.php?action=query&format=json' +
+        '&prop=extracts%7Cdescription&exintro=1&explaintext=1&redirects=1' +
+        '&generator=search&gsrlimit=3&gsrsearch=' + encodeURIComponent(name), function (j2) {
+        const pages = j2 && j2.query && j2.query.pages;
+        if ((!pages || !Object.keys(pages).length) && lang !== 'en') {
+            hiFetchWikiSearchEn(name, info, done); return;
+        }
+        if (!hiWikiPickSearch(pages, info) && lang !== 'en') hiFetchWikiSearchEn(name, info, done);
+        else done();
+    }, 1, function (j2) { return !!(j2 && j2.query && j2.query.pages); });
+}
+function hiFetchWikiSearchEn(name, info, done) {
+    httpGetJson('https://en.wikipedia.org/w/api.php?action=query&format=json' +
+        '&prop=extracts&exintro=1&explaintext=1&redirects=1' +
+        '&generator=search&gsrlimit=3&gsrsearch=' + encodeURIComponent(name), function (j2) {
+        hiWikiPickSearch(j2 && j2.query && j2.query.pages, info);
+        done();
+    }, 1, function (j2) { return !!(j2 && j2.query && j2.query.pages); });
+}
+function hiWikiPickSearch(pages, info) {
+    const list = pages ? Object.keys(pages).map(function (k) { return pages[k]; }) : [];
+    list.sort(function (a, b) { return (a.index || 99) - (b.index || 99); });
+    const MUSICAL = /band|musician|singer|rapper|\bdj\b|group|duo|orchestr|composer|vocalist|guitarist|drummer|rock|pop|jazz|metal|punk|hip hop|soul|blues|folk|country|techno|electronic/;
+    for (let i = 0; i < list.length; i++) {
+        const pg = list[i];
+        if (!pg.extract) continue;
+        const desc = (pg.description || '').toLowerCase();
+        if (MUSICAL.test(desc) || (!desc && pg === list[0])) {
+            info.bio = pg.extract.replace(/\n{3,}/g, '\n\n').trim();
+            return true;
+        }
+    }
+    return false;
 }
 function hiStore(info, name, src, seq) {
-    info.src = src; info.ts = Date.now(); info.v = 3;
-    if (info.bio && hiEnsureCacheDir())
+    info.src = src; info.ts = Date.now();
+    if (!info.bio && !info.mbid) info.miss = true; // negative marker — 1d TTL on read
+    if ((info.bio || info.miss) && hiEnsureCacheDir())
         try { utils.WriteTextFile(hiCacheFile(name), JSON.stringify(info), false); } catch (e) {}
     hiApply(info, seq);
 }
@@ -1100,8 +1246,9 @@ function hiApply(info, seq) {
     if (!hiBgImg) hiFetchDeezer(ar);
     window.Repaint();
 }
-function hiFetchDeezer(name) {
+function hiFetchDeezer(nameRaw) {
     // Deezer artist photo — free, no key, reliable CDN (fanart.tv is flaky)
+    const name = normArtist(nameRaw).primary || nameRaw;
     httpGetJson('https://api.deezer.com/search/artist?q=' + encodeURIComponent(name), j => {
         const a = j && j.data && j.data[0];
         const pic = a && (a.picture_xl || a.picture_big || a.picture_medium || a.picture);
@@ -1113,7 +1260,7 @@ function hiFetchDeezer(name) {
             hiBgImg = img; updateAccentDyn();
             nlog('hi', 'bg ASSIGNED deezer ' + img.Width + 'x' + img.Height); window.Repaint();
         });
-    });
+    }, 1, j => !!(j && j.data && j.data.length));
 }
 function hiFetchFanart(mbid) {
     const ar = hiArtist;
@@ -1139,11 +1286,13 @@ function hiFetchFanart(mbid) {
             hiArtImg = img; updateAccentDyn();
             nlog('hi', 'art ASSIGNED ' + img.Width + 'x' + img.Height); window.Repaint();
         });
-        });
+        }, 1, j => !!(j && !j.error &&
+            (j.artistbackground || j.artistthumb || j.musicbanner || j.hdmusiclogo || j.musiclogo)));
 }
-function hiFetchDeezerTrack(ar, ti) {
+function hiFetchDeezerTrack(arRaw, tiRaw) {
     // streams carry no album tag — search Deezer for the TRACK, its hit
     // carries album.cover_*. Strip a leading "Artist - " from ICY title.
+    const ar = normArtist(arRaw).primary || arRaw, ti = normTitle(tiRaw);
     const q = ti.toLowerCase().indexOf(ar.toLowerCase() + ' - ') === 0 ? ti.slice(ar.length + 3) : ti;
     if (!q) return;
     httpGetJson('https://api.deezer.com/search/track?q=' + encodeURIComponent(ar + ' ' + q), j => {
@@ -1161,10 +1310,11 @@ function hiFetchDeezerTrack(ar, ti) {
                 hiCaaImg = img; updateAccentDyn();
                 nlog('hi', 'caa ASSIGNED deezer-track ' + img.Width + 'x' + img.Height); window.Repaint();
             });
-    });
+    }, 1, j => !!(j && j.data && j.data.length));
 }
-function hiFetchDeezerAlbum(ar, al) {
+function hiFetchDeezerAlbum(arRaw, alRaw) {
     // Deezer album cover — free, no key; races coverartarchive, first wins
+    const ar = normArtist(arRaw).primary || arRaw, al = normTitle(alRaw);
     httpGetJson('https://api.deezer.com/search/album?q=' + encodeURIComponent(ar + ' ' + al), j => {
         const list = j && j.data || [];
         let pic = '';
@@ -1177,13 +1327,13 @@ function hiFetchDeezerAlbum(ar, al) {
                 hiCaaImg = img; updateAccentDyn();
                 nlog('hi', 'caa ASSIGNED ' + img.Width + 'x' + img.Height); window.Repaint();
             });
-    });
+    }, 1, j => !!(j && j.data && j.data.length));
 }
 function hiFetchCaa() {
     const al = hiAlbum, ar = hiArtist;
     if (!al || !ar) return;
-    httpGetJson('https://musicbrainz.org/ws/2/release-group/?fmt=json&query=' +
-        encodeURIComponent('releasegroup:"' + al + '" AND artist:"' + ar + '"'),
+    mbGet('https://musicbrainz.org/ws/2/release-group/?fmt=json&query=' +
+        encodeURIComponent('releasegroup:"' + normTitle(al) + '" AND artist:"' + (normArtist(ar).primary || ar) + '"'),
         j => {
             const id = j && j['release-groups'] && j['release-groups'][0] && j['release-groups'][0].id;
             if (!id || ar !== hiArtist || al !== hiAlbum) return;
@@ -1195,7 +1345,7 @@ function hiFetchCaa() {
                 hiCaaImg = img; updateAccentDyn();
                 nlog('hi', 'caa ASSIGNED ' + img.Width + 'x' + img.Height); window.Repaint();
             });
-        });
+        }, j => !!(j && j['release-groups'] && j['release-groups'].length));
 }
 
 // ---------- volume (vertical) ----------
