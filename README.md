@@ -4,10 +4,17 @@
 
 ### 🌐 API & Metadata Infrastructure Fund
 
-`ex[3]` v1.0 works out-of-the-box using free-tier API endpoints. To elevate the experience, we are gathering a modest **$50/year** fund to deploy a dedicated server-side metadata proxy:
+`ex[3]` v1.0 works out-of-the-box using free-tier API endpoints. To elevate the experience, we are gathering a **$400/year** fund covering the full infrastructure plus the AI-assisted development itself:
 
-- **Current (v1.0):** Direct client-side calls to free endpoints (MusicBrainz, Wikipedia/Wikidata, Deezer, fanart.tv).
-- **Goal ($50/yr):** Custom domain + Cloud Proxy service. The proxy will pre-aggregate Wikidata QIDs, 15-language bio lookups, and artist imagery into a single cached request, delivering faster and more accurate metadata to every user without hitting rate limits.
+| Item | $/yr | What it buys |
+|---|---|---|
+| Devin Pro (AI dev agent) | 240 | the bulk of ex[3] development is built with Devin — this keeps feature velocity |
+| TheAudioDB Patreon | 96 | bios in **15 languages** in a single lookup + artwork |
+| Last.fm Pro | 50 | artist bios, tags & similar artists API access |
+| Domain | 12 | dedicated endpoint for the metadata proxy |
+| Proxy hosting | 0 | Cloudflare Workers free tier covers our scale |
+
+**How it works:** the fund deploys a server-side metadata proxy (keys never ship in the client). The proxy pre-aggregates Wikidata QIDs, 15-language bio lookups, and artist imagery into a single cached request — faster and more accurate metadata for every user, without rate limits. Until the fund is complete, v1.0 keeps working keyless: direct client-side calls to free endpoints (MusicBrainz, Wikipedia/Wikidata, Deezer, fanart.tv).
 
 ☕ **[Support the Infrastructure Fund on Ko-fi](https://ko-fi.com/xthree)**
 
