@@ -1114,7 +1114,7 @@ function hiFetchChain(name, altName, seq) {
         const cf = hiCacheFile(name);
         if (utils.FileExists(cf)) {
             const j = JSON.parse(utils.ReadTextFile(cf, 65001));
-            if (j) {
+            if (j && j.cv === 1) {
                 const ttl = j.bio ? BIO_TTL : 864e5;
                 if (Date.now() - (j.ts || 0) < ttl) { hiApply(j, seq); return; }
             }
@@ -1209,7 +1209,7 @@ function hiFetchWikiSearch(name, info, done) {
         if ((!pages || !Object.keys(pages).length) && lang !== 'en') {
             hiFetchWikiSearchEn(name, info, done); return;
         }
-        if (!hiWikiPickSearch(pages, info) && lang !== 'en') hiFetchWikiSearchEn(name, info, done);
+        if (!hiWikiPickSearch(pages, info, name) && lang !== 'en') hiFetchWikiSearchEn(name, info, done);
         else done();
     }, 1, function (j2) { return !!(j2 && j2.query && j2.query.pages); });
 }
@@ -1217,11 +1217,23 @@ function hiFetchWikiSearchEn(name, info, done) {
     httpGetJson('https://en.wikipedia.org/w/api.php?action=query&format=json' +
         '&prop=extracts%7Cdescription%7Cpageprops&exintro=1&explaintext=1&redirects=1' +
         '&generator=search&gsrlimit=3&gsrsearch=' + encodeURIComponent(name + ' musician OR band'), function (j2) {
-        hiWikiPickSearch(j2 && j2.query && j2.query.pages, info);
+        hiWikiPickSearch(j2 && j2.query && j2.query.pages, info, name);
         done();
     }, 1, function (j2) { return !!(j2 && j2.query && j2.query.pages); });
 }
-function hiWikiPickSearch(pages, info) {
+function hiWikiTitleMatch(artistName, pageTitle) {
+    // the page must actually be ABOUT the artist: full-text search loves
+    // returning random musical articles that merely mention the query words
+    // (Indigo -> Sting). Compare alnum-folded, diacriticless, qualifierless
+    // forms; exact equality only - containment would mis-resolve distinct
+    // acts like Indigo vs Indigo Girls
+    function fold(x) {
+        return (x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/\s*\(.*$/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    }
+    return fold(artistName) !== '' && fold(artistName) === fold(pageTitle);
+}
+function hiWikiPickSearch(pages, info, name) {
     // strict when the artist is already MB-resolved: a correct entity without
     // a wiki sitelink means there IS no article - only accept clearly-musical
     // pages. Undescribed rank-1 trust is only for totally unresolved names
@@ -1233,6 +1245,9 @@ function hiWikiPickSearch(pages, info) {
         const pg = list[i];
         if (!pg.extract) continue;
         if (pg.pageprops && pg.pageprops.disambiguation !== undefined) continue;
+        if (!hiWikiTitleMatch(name, pg.title || '')) {
+            nlog('hi', 'wiki REJECT title-mismatch "' + pg.title + '" != "' + name + '"'); continue;
+        }
         const desc = (pg.description || '').toLowerCase();
         if (MUSICAL.test(desc) || (!strict && !desc && pg === list[0])) {
             info.bio = pg.extract.replace(/\n{3,}/g, '\n\n').trim();
@@ -1242,7 +1257,7 @@ function hiWikiPickSearch(pages, info) {
     return false;
 }
 function hiStore(info, name, src, seq) {
-    info.src = src; info.ts = Date.now();
+    info.src = src; info.ts = Date.now(); info.cv = 1;
     if (!info.bio && !info.mbid) info.miss = true; // negative marker — 1d TTL on read
     if ((info.bio || info.miss) && hiEnsureCacheDir())
         try { utils.WriteTextFile(hiCacheFile(name), JSON.stringify(info), false); } catch (e) {}
