@@ -1053,8 +1053,8 @@ function normArtist(raw) {
     if (stripped) s = stripped;
     // multi-artist split — keep the PRIMARY; duos that are one entity
     // (Simon & Garfunkel) recover via the full-string retry on miss.
-    // Slash only splits when space-padded — AC/DC must survive
-    const parts = s.split(/\s+(?:feat\.?|ft\.?|featuring|vs\.?|x|with)\s+|\s*[&,;|]\s*|\s+\/\s+/i);
+    // Slash splits when space-touched on either side — AC/DC must survive
+    const parts = s.split(/\s+(?:feat\.?|ft\.?|featuring|vs\.?|x|with)\s+|\s*[&,;|]\s*|\s*\/\s+|\s+\/\s*/i);
     const primary = (parts[0] || '').trim();
     return { primary: primary || s, full: s, skip: false };
 }
