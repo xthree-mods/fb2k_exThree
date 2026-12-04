@@ -2,7 +2,14 @@
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/xthree)
 
-☕ **Support API Fund** — contributions cover the monthly metadata API keys (TheAudioDB / Last.fm Pro) that keep automatic artist bios, covers and backgrounds fetching for everyone.
+### 🌐 API & Metadata Infrastructure Fund
+
+`ex[3]` v1.0 works out-of-the-box using free-tier API endpoints. To elevate the experience, we are gathering a modest **$50/year** fund to deploy a dedicated server-side metadata proxy:
+
+- **Current (v1.0):** Direct client-side calls to free endpoints (MusicBrainz, Wikipedia/Wikidata, Deezer, fanart.tv).
+- **Goal ($50/yr):** Custom domain + Cloud Proxy service. The proxy will pre-aggregate Wikidata QIDs, 15-language bio lookups, and artist imagery into a single cached request, delivering faster and more accurate metadata to every user without hitting rate limits.
+
+☕ **[Support the Infrastructure Fund on Ko-fi](https://ko-fi.com/xthree)**
 
 A custom, minimalist foobar2000 skin (Columns UI + Spider Monkey Panel) that turns
 foobar2000 into a clean, modern media center: compact vertical navigation rail,
