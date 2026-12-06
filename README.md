@@ -8,13 +8,8 @@ Modern-style visuals, multi-panel layout (Home, Playlist, 18-band EQ, Net Radio)
 automated online artist metadata (bio, covers, backgrounds) — over foobar2000's
 bit-perfect DSD/FLAC playback engine.
 
-![ex3](skin/ex3.png)
-
 ## Screenshots
-
-| Net Radio | Home — artist bio & background |
-|---|---|
-| ![Net Radio](docs/img/net_radio.png) | ![Home](docs/img/home_bio.png) |
+![ex_3_preview](skin/ex_3_preview.jpg)
 
 ## History & concept
 
