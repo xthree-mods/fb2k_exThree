@@ -107,9 +107,13 @@ try {
     else UIH = new ActiveXObject('UIHacks');
 } catch (e) { UIH = null; }
 function winState(s) { if (UIH) UIH.WindowState = s; }
+// skin-side truth — DLL rect heuristics are unreliable. Seeded from the DLL
+// once at startup (fb2k may start maximized from persistent state); after
+// that only the skin's own toggle moves it
+let winMaxed = false;
+try { winMaxed = !!(UIH && UIH.WindowState === 2); } catch (e) {}
 function isMaximized() {
-    if (!UIH) return false;
-    try { return UIH.WindowState === 2; } catch (e) { return false; }
+    return winMaxed;
 }
 function winMin() {
     if (!UIH) return;
@@ -118,7 +122,9 @@ function winMin() {
 }
 function winMaxToggle() {
     if (!UIH) return;
-    try { UIH.WindowState = isMaximized() ? 0 : 2; } catch (e) {}
+    winMaxed = !winMaxed;
+    try { UIH.WindowState = winMaxed ? 2 : 0; } catch (e) {}
+    window.Repaint();
 }
 function appClose() {
     if (UIH) { try { UIH.OhClose(); return; } catch (e) {} }
@@ -400,6 +406,7 @@ function tipForBtn(b) {
     let id = b.id;
     if (id === 'btnPlay' && fb.IsPlaying && !fb.IsPaused) id = 'btnPause';
     if (id === 'btnMute' && fb.Volume <= -100) id = 'btnMute_down';
+    if (id === 'btnMax' && isMaximized()) id = 'btnRestore';
     return L('tip.' + id);
 }
 function addBtn(id, x, y, w, h, onClick, imgId) {
