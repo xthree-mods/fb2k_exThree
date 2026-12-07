@@ -47,17 +47,26 @@ function pickFontName(cands) {
     }
     return null;
 }
+// ---------- DPI scaling ----------
+// SMP panels render in physical pixels: at 150% display scaling everything
+// else in the system grows while fixed px sizes stay small. Scale fonts and
+// layout metrics by window.DPI/96. Fonts are baked at panel init — moving
+// the window across mixed-DPI monitors needs a panel Reload.
+const DPI = (function () { try { return window.DPI || 96; } catch (e) { return 96; } })();
+const SC = DPI / 96;
+function sc(x) { return Math.round(x * SC); }
+
 const UI_FONT = pickFontName(['Segoe UI', 'DejaVu Sans', 'Tahoma']) || 'Arial';
 const UI_FONT_B = pickFontName(['Segoe UI Semibold', 'DejaVu Sans', 'Tahoma']) || 'Arial';
 const F = {
-    ui:    gdi.Font(UI_FONT, 12),
-    eq:    gdi.Font(UI_FONT, 11),
-    eqB:   gdi.Font(UI_FONT, 12, 1),
-    small: gdi.Font(UI_FONT, 10),
-    big:   gdi.Font(UI_FONT, 20),
-    logo:  gdi.Font(UI_FONT_B, 64),
-    mid:   gdi.Font(UI_FONT, 18),
-    title: gdi.Font(UI_FONT_B, 12)
+    ui:    gdi.Font(UI_FONT, sc(12)),
+    eq:    gdi.Font(UI_FONT, sc(11)),
+    eqB:   gdi.Font(UI_FONT, sc(12), 1),
+    small: gdi.Font(UI_FONT, sc(10)),
+    big:   gdi.Font(UI_FONT, sc(20)),
+    logo:  gdi.Font(UI_FONT_B, sc(64)),
+    mid:   gdi.Font(UI_FONT, sc(18)),
+    title: gdi.Font(UI_FONT_B, sc(12))
 };
 
 // ---------- localization ----------
@@ -133,11 +142,11 @@ const ICON_GLYPH = {
 };
 const ICON_ROT = { btnEq: 90 };
 const FICON = ICON_FONT ? {
-    rail: gdi.Font(ICON_FONT, 16),
-    play: gdi.Font(ICON_FONT, 22),
-    small: gdi.Font(ICON_FONT, 13),
-    tb: gdi.Font(ICON_FONT, 11),
-    back: gdi.Font(ICON_FONT, 11)
+    rail: gdi.Font(ICON_FONT, sc(16)),
+    play: gdi.Font(ICON_FONT, sc(22)),
+    small: gdi.Font(ICON_FONT, sc(13)),
+    tb: gdi.Font(ICON_FONT, sc(11)),
+    back: gdi.Font(ICON_FONT, sc(11))
 } : null;
 const iconCache = {};
 function drawIconVec(gr, id, x, y, w, h, col) {
@@ -278,8 +287,8 @@ function drawHeart(gr, x, y, s, col, filled) {
 }
 
 // ---------- views ----------
-const TITLE_H = 1, RAIL_W = 50, STATUS_H = 20, SEEK_H = STATUS_H + 5, ROW_H = 24, SIDE_W = 180;
-const TITLEBAR_H = 22, TB_BTN_W = 34; // custom chrome shown when frameStyle > 0
+const TITLE_H = 1, RAIL_W = sc(50), STATUS_H = sc(20), SEEK_H = STATUS_H + sc(5), ROW_H = sc(24), SIDE_W = sc(180);
+const TITLEBAR_H = sc(22), TB_BTN_W = sc(34); // custom chrome shown when frameStyle > 0
 const CLOSE_HOVER = RGB(0xE8, 0x11, 0x23); // windows close-button red
 const TB_BTNS = { btnMin: 1, btnMax: 1, btnClose: 1 };
 const VIEWS = ['home', 'playlist', 'radio', 'eq'];
@@ -371,7 +380,7 @@ function on_main_menu_dynamic(id) {
 }
 // minimum window size — needs the custom-built openhacks_mod (see TODO.md);
 // the stock mod has no such props and just throws, which we ignore
-try { if (UIH) { UIH.MinWindowWidth = 552; UIH.MinWindowHeight = 400; } } catch (e) {}
+try { if (UIH) { UIH.MinWindowWidth = sc(552); UIH.MinWindowHeight = sc(400); } } catch (e) {}
 // fb2k doesn't persist AlwaysOnTop across restarts — keep our own flag;
 // apply it delayed: fb2k resets TOPMOST while restoring window state
 // after panels are already loaded
@@ -385,7 +394,7 @@ if (window.GetProperty('ex3.ontop', 0)) {
 const buttons = [];
 let hoverBtn = null;
 const g_tip = window.Tooltip || fb.Tooltip;
-if (g_tip && g_tip.SetFont) { try { g_tip.SetFont(UI_FONT, 11); } catch (e) {} }
+if (g_tip && g_tip.SetFont) { try { g_tip.SetFont(UI_FONT, sc(11)); } catch (e) {} }
 function tipForBtn(b) {
     if (!b) return '';
     let id = b.id;
@@ -760,7 +769,7 @@ function updateAccentDyn() {
 
 // ---------- home: artist info (wikipedia / musicbrainz / fanart.tv / coverartarchive) ----------
 const FANART_KEY = '53c75291d77bef9cc7806e11edd6259d';
-const HOME_SIDE_W = 180, HOME_ART_MAX = HOME_SIDE_W, BIO_TTL = 30 * 864e5; // bio cache = 30 days
+const HOME_SIDE_W = sc(180), HOME_ART_MAX = HOME_SIDE_W, BIO_TTL = 30 * 864e5; // bio cache = 30 days
 
 let hiArtist = '', hiTitle = '', hiAlbum = '', hiYear = '', hiGenre = '';
 let hiInfo = null, hiState = '';         // '', 'loading', 'ok', 'miss'
@@ -1653,7 +1662,7 @@ function drawHomeSide(gr, c) {
     }
     ty += 36;
     // title / album / tags: measured heights, blocks just push down
-    const lineH = 17;
+    const lineH = sc(17);
     const block = (text, color, maxLines) => {
         if (!text) return;
         const lines = wrapText(gr, text, F.ui, w - 6);
@@ -1723,20 +1732,20 @@ function drawHomeAbout(gr, c, w) {
         aboutSince = aboutTipAt = Date.now(); aboutPending = true;
     }
     const tip = ABOUT_PHRASES[aboutPhrase];
-    drawSelText(gr, 'ex[3]', F.big, C.fg, c.x + 10, c.y + 4, w + 4, 30,
+    drawSelText(gr, 'ex[3]', F.big, C.fg, c.x + sc(10), c.y + sc(4), w + 4, sc(30),
         DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
     wrapText(gr, tip.t + ' — ' + tip.d, F.ui, w).slice(0, 6)
         .forEach((t, i) => drawSelText(gr, t, F.ui, C.dim,
-            c.x + 10, c.y + 40 + i * 17, w, 17, DT_LEFT | DT_VCENTER | DT_SINGLELINE));
+            c.x + 10, c.y + sc(40) + i * sc(17), w, sc(17), DT_LEFT | DT_VCENTER | DT_SINGLELINE));
     if (Date.now() - aboutSince < 3000) {
         aboutBtnRect = aboutStarRect = null; return;
     }
-    const btnH = 26, btnGap = 6, bx = c.x + 10;
-    const by = c.y + c.h - 8 - btnH;
-    const sy = by - 44 - btnGap - btnH;
+    const btnH = sc(26), btnGap = sc(6), bx = c.x + sc(10);
+    const by = c.y + c.h - sc(8) - btnH;
+    const sy = by - sc(44) - btnGap - btnH;
     wrapText(gr, ABOUT_NOTES[aboutPhrase % ABOUT_NOTES.length], F.ui, w).slice(0, 2)
         .forEach((t, i) => drawSelText(gr, t, F.ui, C.dim,
-            c.x + 10, by - 44 + i * 17, w, 17, DT_LEFT | DT_VCENTER | DT_SINGLELINE));
+            c.x + 10, by - sc(44) + i * sc(17), w, sc(17), DT_LEFT | DT_VCENTER | DT_SINGLELINE));
     const drawCta = (y, label, hov) => drawCtaBtn(gr, bx, y, w, btnH, label, hov);
     aboutStarRect = drawCta(sy, ABOUT_STAR, aboutStarHover);
     aboutBtnRect = drawCta(by, '☕ Support API Fund', aboutBtnHover);
@@ -1896,22 +1905,23 @@ function drawScrollBar(gr, x, y, h, total, rows, scroll) {
 let sideBtns = [];
 function drawCheck(gr, x, y, on) {
     if (on) {
-        gr.FillSolidRect(x, y, 16, 16, accent());
+        gr.FillSolidRect(x, y, sc(16), sc(16), accent());
         const w = contrastOn(accent());
-        gr.DrawLine(x + 3, y + 8, x + 6, y + 12, 2, w);
-        gr.DrawLine(x + 6, y + 12, x + 13, y + 3, 2, w);
-    } else gr.DrawRect(x, y, 15, 15, 1, C.dim);
+        const u = v => Math.round(v * SC);
+        gr.DrawLine(x + u(3), y + u(8), x + u(6), y + u(12), 2, w);
+        gr.DrawLine(x + u(6), y + u(12), x + u(13), y + u(3), 2, w);
+    } else gr.DrawRect(x, y, sc(16) - 1, sc(16) - 1, 1, C.dim);
 }
 function drawSidebar(gr, c, label, items) {
     gr.FillSolidRect(c.x, c.y, SIDE_W, c.h, C.side);
     const lf = gr.CalcTextWidth(label, F.big, true) <= SIDE_W - 16 ? F.big
         : (gr.CalcTextWidth(label, F.mid, true) <= SIDE_W - 16 ? F.mid : F.ui);
-    gr.GdiDrawText(label, lf, C.fg, c.x + 10, c.y + 4, SIDE_W - 16, 30,
+    gr.GdiDrawText(label, lf, C.fg, c.x + sc(10), c.y + sc(4), SIDE_W - sc(16), sc(30),
         DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     sideBtns = [];
-    let oy = c.y + 50;
+    let oy = c.y + sc(50);
     items.forEach((it, i) => {
-        const h = 30;
+        const h = sc(30);
         sideBtns.push({ t: it.t, fn: it.fn, check: it.check, segs: it.segs, btns: it.btns, input: it.input, pname: it.pname, f: it.f, dis: it.dis, y: oy, h, i });
         oy += h + 1;
     });
@@ -2505,7 +2515,7 @@ function drawEqSide(gr, c) {
     eqRects = [];
     let y = c.y + 50;
     const row = (t, fn, check) => {
-        eqRects.push({ x: c.x + 6, y, w: SIDE_W - 12, h: 28, fn });
+        eqRects.push({ x: c.x + sc(6), y, w: SIDE_W - sc(12), h: sc(28), fn });
         gr.GdiDrawText(t, F.ui, C.dim, c.x + 12, y, SIDE_W - 52, 28,
             DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
         if (check !== undefined) drawCheck(gr, c.x + SIDE_W - 28, y + 6, check());
@@ -2523,7 +2533,7 @@ function drawEqSide(gr, c) {
     const tw = (SIDE_W - 12) / 3;
     for (let i = 0; i < 3; i++) {
         const tx = c.x + 6 + i * tw;
-        eqRects.push({ x: tx, y, w: tw, h: 26,
+        eqRects.push({ x: tx, y, w: tw, h: sc(26),
             fn: () => { eqMode = tabs[i][1]; window.SetProperty('ex3.eqMode', eqMode); window.Repaint(); } });
         const on = eqMode === tabs[i][1];
         gr.GdiDrawText(tabs[i][0], F.small, on ? modeCol : C.dim, tx, y, tw, 22,
@@ -2533,7 +2543,7 @@ function drawEqSide(gr, c) {
     y += 34;
     // slots 1..7 — color depends on mode
     for (let i = 0; i < 7; i++) {
-        const r = { x: c.x + 8 + i * 23, y, w: 20, h: 24, fn: () => eqPresetLetter(i) };
+        const r = { x: c.x + sc(8) + i * sc(23), y, w: sc(20), h: sc(24), fn: () => eqPresetLetter(i) };
         eqRects.push(r);
         const col = eqMode === 'FIXED' && i >= EQ_FIXED.length ? RGB(60, 60, 60)
             : eqMode === 'SAVE' ? (eqBlink ? modeCol : C.dim) : modeCol;
