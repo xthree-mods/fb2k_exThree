@@ -5,7 +5,15 @@ _portable/
 
 # Reference WMP skin — third-party art (Xthree.net), keep out of public repo
 _XIII WMP/
-_build/
+
+# openhacks fork: patched SOURCE is committed (our diff vs upstream matters),
+# build artifacts stay out
+_build/*
+!_build/README.md
+!_build/foo_openhacks_mod/
+_build/foo_openhacks_mod/bin/
+_build/foo_openhacks_mod/temp/
+_build/foo_openhacks_mod/.vs/
 
 # Installer staging + output
 installer/payload/

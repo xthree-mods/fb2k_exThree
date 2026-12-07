@@ -143,8 +143,9 @@ deploy-skin.ps1 to re-link.
 
 - `new ActiveXObject('OpenHacksMod')` (ProgID also tries `OpenHacks`,
   `UIHacks`). `UIH.WindowFrameStyle = 2` applied at panel init — always borderless.
-- **CUSTOM BUILD**: `_build/foo_openhacks_mod` (gitignored, local per
-  machine) is simear2004/foo_openhacks_mod (main-en v0.1.5.6) + local
+- **CUSTOM BUILD**: `_build/foo_openhacks_mod` (source committed since
+  2026-12-07; only bin/temp artifacts stay ignored) is
+  simear2004/foo_openhacks_mod (main-en v0.1.5.6) + local
   patches listed in `_build/README.md` — sees the CUI window class natively
   and adds `MinWindowWidth/MinWindowHeight` COM props enforced via
   `WM_GETMINMAXINFO` (window can't shrink below 552x400; skin sets them at
