@@ -293,7 +293,7 @@ function drawHeart(gr, x, y, s, col, filled) {
 }
 
 // ---------- views ----------
-const TITLE_H = 1, RAIL_W = sc(50), STATUS_H = sc(20), SEEK_H = STATUS_H + sc(5), ROW_H = sc(24), SIDE_W = sc(180);
+const TITLE_H = sc(1), RAIL_W = sc(50), STATUS_H = sc(20), SEEK_H = STATUS_H + sc(5), ROW_H = sc(24), SIDE_W = sc(180);
 const TITLEBAR_H = sc(22), TB_BTN_W = sc(34); // custom chrome shown when frameStyle > 0
 const CLOSE_HOVER = RGB(0xE8, 0x11, 0x23); // windows close-button red
 const TB_BTNS = { btnMin: 1, btnMax: 1, btnClose: 1 };
@@ -422,18 +422,18 @@ function layout() {
     buttons.length = 0;
     const w = window.Width, h = window.Height;
     if (HAS_RAIL) {
-        addBtn('btnBack',     0, 0, 50, TITLEBAR_H, () => switchView('home'));
+        addBtn('btnBack',     0, 0, RAIL_W, TITLEBAR_H, () => switchView('home'));
         // rail nav (top) — works as toggle: click again -> home
-        addBtn('btnOptions',  0, TITLEBAR_H + 2,  50, 30, () => fb.ShowPreferences());
-        addBtn('btnPlaylist', 0, TITLEBAR_H + 33, 50, 30, () => toggleView('playlist'));
-        addBtn('btnRadio',    0, TITLEBAR_H + 64, 50, 30, () => toggleView('radio'));
-        addBtn('btnEq',       0, TITLEBAR_H + 95, 50, 30, () => toggleView('eq'));
+        addBtn('btnOptions',  0, TITLEBAR_H + sc(2),  RAIL_W, sc(30), () => fb.ShowPreferences());
+        addBtn('btnPlaylist', 0, TITLEBAR_H + sc(33), RAIL_W, sc(30), () => toggleView('playlist'));
+        addBtn('btnRadio',    0, TITLEBAR_H + sc(64), RAIL_W, sc(30), () => toggleView('radio'));
+        addBtn('btnEq',       0, TITLEBAR_H + sc(95), RAIL_W, sc(30), () => toggleView('eq'));
         // rail bottom stack (top->bottom): mute, prev(^), stop(□), next(⌄), play
-        addBtn('btnPlay', 0, h - 34, 50, 34, () => fb.PlayOrPause());
-        addBtn('btnNext', 0, h - 62, 50, 22, () => plStep(1));
-        addBtn('btnStop', 0, h - 94, 50, 26, () => fb.Stop());
-        addBtn('btnPrev', 0, h - 120, 50, 22, () => plStep(-1));
-        addBtn('btnMute', 0, h - 160, 50, 30, () => fb.VolumeMute());
+        addBtn('btnPlay', 0, h - sc(34), RAIL_W, sc(34), () => fb.PlayOrPause());
+        addBtn('btnNext', 0, h - sc(62), RAIL_W, sc(22), () => plStep(1));
+        addBtn('btnStop', 0, h - sc(94), RAIL_W, sc(26), () => fb.Stop());
+        addBtn('btnPrev', 0, h - sc(120), RAIL_W, sc(22), () => plStep(-1));
+        addBtn('btnMute', 0, h - sc(160), RAIL_W, sc(30), () => fb.VolumeMute());
     }
     if (HAS_MAIN && frameStyle) {
         // custom titlebar, right-aligned: min / max(restore) / close
@@ -553,9 +553,9 @@ function drawSelText(gr, text, font, color, x, y, w, h, flags) {
     const base = flags & ~(DT_END_ELLIPSIS | DT_RIGHT | DT_CENTER);
     const w0 = gr.CalcTextWidth(text.slice(0, r[0]), font);
     const w1 = Math.min(gr.CalcTextWidth(text.slice(0, r[1]), font), w);
-    gr.FillSolidRect(x + w0, y + 1, Math.max(0, w1 - w0), h - 2, accent());
+    gr.FillSolidRect(x + w0, y + sc(1), Math.max(0, w1 - w0), h - sc(2), accent());
     if (r[0] > 0)
-        gr.GdiDrawText(text.slice(0, r[0]), font, color, x, y, w0 + 2, h, base);
+        gr.GdiDrawText(text.slice(0, r[0]), font, color, x, y, w0 + sc(2), h, base);
     gr.GdiDrawText(text.slice(r[0], r[1]), font, contrastOn(accent()),
         x + w0, y, Math.max(0, w - w0), h, base | DT_END_ELLIPSIS);
     if (r[1] < text.length && w1 < w)
@@ -1422,7 +1422,7 @@ function hiFetchCaa() {
 let volDrag = false;
 function volRect() {
     const h = window.Height;
-    return { x: 18, y: h - 234, w: 14, h: 66 };
+    return { x: sc(18), y: h - sc(234), w: sc(14), h: sc(66) };
 }
 // linear-in-dB taper: every pixel step is the same attenuation, like a
 // console fader. 50% = -20dB, travel floor = -40dB, lowest 4% = real mute
@@ -1443,7 +1443,7 @@ function volFromY(y) {
 // ---------- paint ----------
 function drawImgBtn(gr, b) {
     const active = BTN_VIEW[b.id] === view;
-    if (active) gr.FillSolidRect(b.x, b.y + 2, 3, b.h - 4, accent());
+    if (active) gr.FillSolidRect(b.x, b.y + sc(2), sc(3), b.h - sc(4), accent());
     // hover: accent tile (red for close) + glyph on top
     const hov = b === hoverBtn ? (b.id === 'btnClose' ? CLOSE_HOVER : accent()) : 0;
     if (hov) gr.FillSolidRect(b.x, b.y, b.w, b.h, hov);
@@ -1451,7 +1451,7 @@ function drawImgBtn(gr, b) {
     if (b.id === 'btnPlay' && fb.IsPlaying && !fb.IsPaused) id = 'btnPause';
     if (b.id === 'btnMute' && fb.Volume <= -100) id = 'btnMute_down';
     if (b.id === 'btnMax' && isMaximized()) id = 'btnRestore';
-    const idy = b.id === 'btnMin' ? 3 : 0; // min glyph sits low, like real chrome
+    const idy = b.id === 'btnMin' ? sc(3) : 0; // min glyph sits low, like real chrome
     drawIcon(gr, id, b.x, b.y + idy, b.w, b.h - idy,
         hov ? contrastOn(hov) : (b.id === 'btnBack' && view === 'home') ? C.track : C.fg,
         (id === 'btnPlay' || id === 'btnPause') ? FICON.play
@@ -1477,8 +1477,8 @@ function on_paint(gr) {
     if (HAS_MAIN && frameStyle) {
         // custom titlebar: top strip + separator (buttons drawn below)
         const x0 = PART === 'full' ? RAIL_W + 1 : 0;
-        gr.FillSolidRect(x0, 0, w - x0, TITLEBAR_H - 1, C.bg);
-        gr.FillSolidRect(x0, TITLEBAR_H - 1, w - x0, 1, C.track);
+        gr.FillSolidRect(x0, 0, w - x0, TITLEBAR_H - sc(1), C.bg);
+        gr.FillSolidRect(x0, TITLEBAR_H - sc(1), w - x0, sc(1), C.track);
     }
 
     for (const b of buttons) drawImgBtn(gr, b);
@@ -1486,10 +1486,10 @@ function on_paint(gr) {
     if (HAS_RAIL) {
         // volume slider (vertical, in rail above mute)
         const vs = volRect();
-        gr.FillSolidRect(vs.x + 5, vs.y, 4, vs.h, C.track);
+        gr.FillSolidRect(vs.x + sc(5), vs.y, sc(4), vs.h, C.track);
         const vp = volPosFromDb(fb.Volume);
         const fy = vs.y + vs.h * (1 - vp);
-        gr.FillSolidRect(vs.x + 5, fy, 4, vs.y + vs.h - fy, accent());
+        gr.FillSolidRect(vs.x + sc(5), fy, sc(4), vs.y + vs.h - fy, accent());
     }
 
     if (HAS_MAIN) {
@@ -1507,8 +1507,8 @@ function on_paint(gr) {
         const frac = seekDrag && seekPos >= 0
             ? clamp((seekPos - SEEK_X0) / (w - SEEK_X0), 0, 1)
             : (len > 0 ? clamp(fb.PlaybackTime / len, 0, 1) : 0);
-        gr.FillSolidRect(SEEK_X0, sy, w - SEEK_X0, 4, C.track);
-        if (len > 0) gr.FillSolidRect(SEEK_X0, sy, Math.round((w - SEEK_X0) * frac), 4, accent());
+        gr.FillSolidRect(SEEK_X0, sy, w - SEEK_X0, sc(4), C.track);
+        if (len > 0) gr.FillSolidRect(SEEK_X0, sy, Math.round((w - SEEK_X0) * frac), sc(4), accent());
         // status: elapsed | title (marquee on overflow) | remaining | bitrate chip
         const ry = h - STATUS_H;
         const t1 = fb.TitleFormat('%playback_time%').Eval();
@@ -1516,18 +1516,18 @@ function on_paint(gr) {
             ? fb.TitleFormat('[%artist% - ]%title%').Eval() : 'stopped';
         const t2 = len > 0 ? fb.TitleFormat('%playback_time_remaining%').Eval() : '';
         const br = fb.TitleFormat('%bitrate% kbps').Eval();
-        gr.GdiDrawText(t1, F.ui, C.dim, SEEK_X0 + 8, ry + 1, 40, 16, DT_LEFT | DT_SINGLELINE);
-        const colX = SEEK_X0 + 52, colW = w - SEEK_X0 - 170;
+        gr.GdiDrawText(t1, F.ui, C.dim, SEEK_X0 + sc(8), ry + sc(1), sc(40), sc(16), DT_LEFT | DT_SINGLELINE);
+        const colX = SEEK_X0 + sc(52), colW = w - SEEK_X0 - sc(170);
         const tw = ti ? gr.CalcTextWidth(ti, F.ui, true) : 0;
         if (tw > colW) {
             const s = ti + '   |   ';
             const fit = Math.floor(colW / (tw / ti.length));
             ti = (s + s + s).substr(marqOff % s.length, fit + 2);
         }
-        gr.GdiDrawText(ti, F.ui, C.dim, colX, ry + 1, colW, 16, DT_LEFT | DT_SINGLELINE);
-        gr.GdiDrawText(t2, F.ui, C.dim, w - 112, ry + 1, 38, 16, DT_RIGHT | DT_SINGLELINE);
-        gr.FillSolidRect(w - 68, ry + 1, 66, STATUS_H - 2, C.strip);
-        gr.GdiDrawText(br, F.ui, C.fg, w - 68, ry + 1, 66, 16, DT_CENTER | DT_SINGLELINE);
+        gr.GdiDrawText(ti, F.ui, C.dim, colX, ry + sc(1), colW, sc(16), DT_LEFT | DT_SINGLELINE);
+        gr.GdiDrawText(t2, F.ui, C.dim, w - sc(112), ry + sc(1), sc(38), sc(16), DT_RIGHT | DT_SINGLELINE);
+        gr.FillSolidRect(w - sc(68), ry + sc(1), sc(66), STATUS_H - sc(2), C.strip);
+        gr.GdiDrawText(br, F.ui, C.fg, w - sc(68), ry + sc(1), sc(66), sc(16), DT_CENTER | DT_SINGLELINE);
     }
 }
 let marqOff = 0;
@@ -1626,8 +1626,8 @@ function drawHome(gr, c) {
     if (art) {
         const ar = art.Width / art.Height;
         // default: centered at HOME_ART_MAX; user layout stored in artPos
-        const s = artPos ? clamp(artPos.s, 60, Math.min(mw, c.h))
-            : Math.max(40, Math.min(Math.min(mw, c.h) * 0.9, HOME_ART_MAX));
+        const s = artPos ? clamp(artPos.s, sc(60), Math.min(mw, c.h))
+            : Math.max(sc(40), Math.min(Math.min(mw, c.h) * 0.9, HOME_ART_MAX));
         let dw = s, dh = Math.round(s / ar);
         if (dh > s) { dh = s; dw = Math.round(s * ar); }
         const ax = artPos ? clamp(artPos.x, mx, mx + mw - dw) : mx + (mw - dw) / 2;
@@ -1638,7 +1638,7 @@ function drawHome(gr, c) {
         artRect = null;
         if (!(bg && playing)) {
             gr.GdiDrawText('ex[3]', F.logo, C.track,
-                mx, c.y + c.h / 2 - 48, mw, 96, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+                mx, c.y + c.h / 2 - sc(48), mw, sc(96), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
         }
     }
     drawHomeSide(gr, c);
@@ -1647,56 +1647,56 @@ function drawHome(gr, c) {
 function drawHomeSide(gr, c) {
     gr.FillSolidRect(c.x, c.y, HOME_SIDE_W, c.h, C.side);
     selLines = [];
-    const w = HOME_SIDE_W - 20;
-    let ty = c.y + 4;
+    const w = HOME_SIDE_W - sc(20);
+    let ty = c.y + sc(4);
     if (!fb.IsPlaying && !fb.IsPaused) { drawHomeAbout(gr, c, w); return; }
     aboutWasStopped = false; aboutBtnRect = aboutStarRect = null;
     const label = hiArtist || 'ex[3]';
-    const lf = gr.CalcTextWidth(label, F.big, true) <= w + 4 ? F.big
-        : (gr.CalcTextWidth(label, F.mid, true) <= w + 4 ? F.mid : F.ui);
+    const lf = gr.CalcTextWidth(label, F.big, true) <= w + sc(4) ? F.big
+        : (gr.CalcTextWidth(label, F.mid, true) <= w + sc(4) ? F.mid : F.ui);
     // name too long even small -> marquee (a wrapped name reads weird)
-    if (lf === F.ui && gr.CalcTextWidth(label, F.ui, true) > w + 4) {
+    if (lf === F.ui && gr.CalcTextWidth(label, F.ui, true) > w + sc(4)) {
         if (sideMarqLabel !== label) { sideMarqLabel = label; sideMarqOff = 0; }
         const s = label + '   |   ';
-        const fit = Math.max(4, Math.floor((w + 4) /
+        const fit = Math.max(4, Math.floor((w + sc(4)) /
             (gr.CalcTextWidth(s, F.ui, true) / s.length)));
         gr.GdiDrawText((s + s + s).substr(sideMarqOff % s.length, fit + 2),
-            F.ui, C.fg, c.x + 10, ty, w + 4, 30,
+            F.ui, C.fg, c.x + sc(10), ty, w + sc(4), sc(30),
             DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     } else {
-        drawSelText(gr, label, lf, C.fg, c.x + 10, ty, w + 4, 30,
+        drawSelText(gr, label, lf, C.fg, c.x + sc(10), ty, w + sc(4), sc(30),
             DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
     }
-    ty += 36;
+    ty += sc(36);
     // title / album / tags: measured heights, blocks just push down
     const lineH = sc(17);
     const block = (text, color, maxLines) => {
         if (!text) return;
-        const lines = wrapText(gr, text, F.ui, w - 6);
+        const lines = wrapText(gr, text, F.ui, w - sc(6));
         const n = Math.min(lines.length, maxLines);
         for (let i = 0; i < n; i++)
             drawSelText(gr, lines[i] + (i === n - 1 && lines.length > n ? ' \u2026' : ''),
-                F.ui, color, c.x + 10, ty + i * lineH, w - 6, lineH,
+                F.ui, color, c.x + sc(10), ty + i * lineH, w - sc(6), lineH,
                 DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
-        ty += n * lineH + 4;
+        ty += n * lineH + sc(4);
     };
     block(hiTitle, C.fg, 4);
     // album: single line, marquee on overflow - unbreakable one-word titles
     // (Decksandrumsandrockandroll) just ellipsis-crop when wrapped
     const albText = hiAlbum + (hiYear ? ' (' + hiYear + ')' : '');
     if (albText) {
-        if (gr.CalcTextWidth(albText, F.ui, true) > w - 6) {
+        if (gr.CalcTextWidth(albText, F.ui, true) > w - sc(6)) {
             const s = albText + '   |   ';
-            const fit = Math.max(4, Math.floor((w - 6) /
+            const fit = Math.max(4, Math.floor((w - sc(6)) /
                 (gr.CalcTextWidth(s, F.ui, true) / s.length)));
             gr.GdiDrawText((s + s + s).substr(sideMarqOff % s.length, fit + 2),
-                F.ui, C.dim, c.x + 10, ty, w - 6, lineH,
+                F.ui, C.dim, c.x + sc(10), ty, w - sc(6), lineH,
                 DT_LEFT | DT_VCENTER | DT_SINGLELINE);
         } else {
-            drawSelText(gr, albText, F.ui, C.dim, c.x + 10, ty, w - 6, lineH,
+            drawSelText(gr, albText, F.ui, C.dim, c.x + sc(10), ty, w - sc(6), lineH,
                 DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
         }
-        ty += lineH + 4;
+        ty += lineH + sc(4);
     }
     const tags = hiInfo && hiInfo.tags && hiInfo.tags.length
         ? hiInfo.tags.slice(0, 6).join(' \u00b7 ') : hiGenre;
@@ -1704,19 +1704,19 @@ function drawHomeSide(gr, c) {
     const bio = hiInfo && hiInfo.bio ? hiInfo.bio
         : hiState === 'loading' ? 'loading\u2026'
         : (hiArtist && (hiState === 'ok' || hiState === 'miss') ? 'no bio found\nhelp us improve artist info search' : '');
-    if (!hiBioLines) { hiBioW = w; hiBioLines = wrapText(gr, bio, F.ui, w - 6); }
+    if (!hiBioLines) { hiBioW = w; hiBioLines = wrapText(gr, bio, F.ui, w - sc(6)); }
     const rows = Math.max(0, Math.floor((c.y + c.h - ty) / lineH));
     hiBioMax = Math.max(0, hiBioLines.length - rows);
     bioScroll = clamp(bioScroll, 0, hiBioMax);
     for (let i = 0; i < rows && bioScroll + i < hiBioLines.length; i++)
         drawSelText(gr, hiBioLines[bioScroll + i], F.ui, C.dim,
-            c.x + 10, ty + i * lineH, w - 6, lineH, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
-    bioBar = hiBioLines.length > rows ? { x: c.x + HOME_SIDE_W - 4, y: ty, h: c.y + c.h - ty, rows } : null;
+            c.x + sc(10), ty + i * lineH, w - sc(6), lineH, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+    bioBar = hiBioLines.length > rows ? { x: c.x + HOME_SIDE_W - sc(4), y: ty, h: c.y + c.h - ty, rows } : null;
     if (bioBar)
         drawScrollBar(gr, bioBar.x, bioBar.y, bioBar.h, hiBioLines.length, rows, bioScroll);
     if (bio.indexOf('no bio found') === 0) {
         // dead space where the bio would be -> support button
-        const btnH = 26, bx = c.x + 10, by = c.y + c.h - 8 - btnH;
+        const btnH = sc(26), bx = c.x + sc(10), by = c.y + c.h - sc(8) - btnH;
         aboutBtnRect = drawCtaBtn(gr, bx, by, w, btnH, '\u2615 Support API Fund', aboutBtnHover);
     }
 }
@@ -1725,7 +1725,7 @@ function drawHomeSide(gr, c) {
 // and the no-bio-found placeholder in the artist sidebar
 function drawCtaBtn(gr, bx, y, w, btnH, label, hov) {
     gr.FillSolidRect(bx, y, w, btnH, hov ? accent() : C.track);
-    if (!hov) gr.DrawRect(bx, y, w - 1, btnH - 1, 1, accent());
+    if (!hov) gr.DrawRect(bx, y, w - sc(1), btnH - sc(1), sc(1), accent());
     gr.GdiDrawText(label, F.ui, hov ? contrastOn(accent()) : C.fg,
         bx, y, w, btnH, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     return { x: bx, y, w, h: btnH };
@@ -1739,11 +1739,11 @@ function drawHomeAbout(gr, c, w) {
         aboutSince = aboutTipAt = Date.now(); aboutPending = true;
     }
     const tip = ABOUT_PHRASES[aboutPhrase];
-    drawSelText(gr, 'ex[3]', F.big, C.fg, c.x + sc(10), c.y + sc(4), w + 4, sc(30),
+    drawSelText(gr, 'ex[3]', F.big, C.fg, c.x + sc(10), c.y + sc(4), w + sc(4), sc(30),
         DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
     wrapText(gr, tip.t + ' — ' + tip.d, F.ui, w).slice(0, 6)
         .forEach((t, i) => drawSelText(gr, t, F.ui, C.dim,
-            c.x + 10, c.y + sc(40) + i * sc(17), w, sc(17), DT_LEFT | DT_VCENTER | DT_SINGLELINE));
+            c.x + sc(10), c.y + sc(40) + i * sc(17), w, sc(17), DT_LEFT | DT_VCENTER | DT_SINGLELINE));
     if (Date.now() - aboutSince < 3000) {
         aboutBtnRect = aboutStarRect = null; return;
     }
@@ -1752,7 +1752,7 @@ function drawHomeAbout(gr, c, w) {
     const sy = by - sc(44) - btnGap - btnH;
     wrapText(gr, ABOUT_NOTES[aboutPhrase % ABOUT_NOTES.length], F.ui, w).slice(0, 2)
         .forEach((t, i) => drawSelText(gr, t, F.ui, C.dim,
-            c.x + 10, by - sc(44) + i * sc(17), w, sc(17), DT_LEFT | DT_VCENTER | DT_SINGLELINE));
+            c.x + sc(10), by - sc(44) + i * sc(17), w, sc(17), DT_LEFT | DT_VCENTER | DT_SINGLELINE));
     const drawCta = (y, label, hov) => drawCtaBtn(gr, bx, y, w, btnH, label, hov);
     aboutStarRect = drawCta(sy, ABOUT_STAR, aboutStarHover);
     aboutBtnRect = drawCta(by, '☕ Support API Fund', aboutBtnHover);
@@ -1831,20 +1831,20 @@ function drawPlaylist(gr, c) {
     const lx = c.x + SIDE_W, lw = c.w - SIDE_W;
     if (!libMode) updatePlView();
     // bottom status bar: N items (size) + total time — list height reduced by bar
-    const stY = c.y + c.h - 20;
-    gr.FillSolidRect(lx, stY, lw, 1, C.track);
+    const stY = c.y + c.h - sc(20);
+    gr.FillSolidRect(lx, stY, lw, sc(1), C.track);
     if (libMode) {
         gr.GdiDrawText(libList.length + ' items' + (libList.length === 500 ? '+' : ''),
-            F.ui, C.dim, lx + 12, stY, lw / 2, 20, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+            F.ui, C.dim, lx + sc(12), stY, lw / 2, sc(20), DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     } else if (!plHasStream) { // counts/totals are meaningless for stream playlists
         gr.GdiDrawText((plView ? plView.length + '/' : '') + plStats.n + ' items' +
             (plStats.size ? '  (' + plStats.size + ')' : ''),
-            F.ui, C.dim, lx + 12, stY, lw / 2, 20, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+            F.ui, C.dim, lx + sc(12), stY, lw / 2, sc(20), DT_LEFT | DT_VCENTER | DT_SINGLELINE);
         if (plStats.n)
             gr.GdiDrawText('total: ' + plStats.dur, F.ui, C.dim,
-                lx + lw / 2, stY, lw / 2 - 12, 20, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
+                lx + lw / 2, stY, lw / 2 - sc(12), sc(20), DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
     }
-    const rows = Math.max(1, Math.floor((c.h - 20) / ROW_H));
+    const rows = Math.max(1, Math.floor((c.h - sc(20)) / ROW_H));
     if (libMode) {
         plScroll = clamp(plScroll, 0, Math.max(0, libList.length - rows));
         for (let i = 0; i < rows; i++) {
@@ -1856,17 +1856,17 @@ function drawPlaylist(gr, c) {
             if (idx === libSel) bg = C.rowSel;
             if (hover) bg = C.rowHover;
             gr.FillSolidRect(lx, rowY, lw, ROW_H, bg);
-            if (idx === libSel) gr.FillSolidRect(lx, rowY, 3, ROW_H, accent());
+            if (idx === libSel) gr.FillSolidRect(lx, rowY, sc(3), ROW_H, accent());
             gr.GdiDrawText(libList[idx].t, F.ui, idx === libSel ? C.fg : C.dim,
-                lx + 12, rowY, lw - 24, ROW_H,
+                lx + sc(12), rowY, lw - sc(24), ROW_H,
                 DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
         }
         if (!libList.length)
             gr.GdiDrawText(rdQuery ? 'nothing found in the library' : 'type to search the library',
                 F.ui, C.dim,
-                lx, c.y, lw, c.h - 20, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+                lx, c.y, lw, c.h - sc(20), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
         if (libList.length > rows)
-            drawScrollBar(gr, lx + lw - 4, c.y, c.h - 20, libList.length, rows, plScroll);
+            drawScrollBar(gr, lx + lw - sc(4), c.y, c.h - sc(20), libList.length, rows, plScroll);
         return;
     }
     plScroll = clamp(plScroll, 0, Math.max(0, plTotal() - rows));
@@ -1884,12 +1884,12 @@ function drawPlaylist(gr, c) {
         if (idx === playing) bg = C.rowPlay;
         if (hover) bg = C.rowHover;
         gr.FillSolidRect(lx, rowY, lw, ROW_H, bg);
-        if (sel) gr.FillSolidRect(lx, rowY, 3, ROW_H, accent());
-        if (idx === playing) gr.FillSolidRect(lx, rowY, 3, ROW_H, accent());
+        if (sel) gr.FillSolidRect(lx, rowY, sc(3), ROW_H, accent());
+        if (idx === playing) gr.FillSolidRect(lx, rowY, sc(3), ROW_H, accent());
         gr.GdiDrawText(plCache[idx].t, F.ui, (idx === playing || sel) ? C.fg : C.dim,
-            lx + 12, rowY, lw - 80, ROW_H, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+            lx + sc(12), rowY, lw - sc(80), ROW_H, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
         gr.GdiDrawText(plCache[idx].d, F.ui, C.dim,
-            lx + lw - 70, rowY, 60, ROW_H, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
+            lx + lw - sc(70), rowY, sc(60), ROW_H, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
     }
     if (!plCache.length)
         gr.GdiDrawText('playlist is empty - drag files here or use "Add files"',
@@ -1897,16 +1897,16 @@ function drawPlaylist(gr, c) {
     if (plDragIns >= 0) {
         const ly = c.y + (plDragIns - plScroll) * ROW_H;
         if (ly >= c.y && ly <= c.y + c.h)
-            gr.FillSolidRect(lx, ly - 1, lw, 2, accent());
+            gr.FillSolidRect(lx, ly - 1, lw, sc(2), accent());
     }
     if (plTotal() > rows) // scrollbar, right edge
-        drawScrollBar(gr, lx + lw - 4, c.y, c.h - 20, plTotal(), rows, plScroll);
+        drawScrollBar(gr, lx + lw - sc(4), c.y, c.h - sc(20), plTotal(), rows, plScroll);
 }
 function drawScrollBar(gr, x, y, h, total, rows, scroll) {
-    const th = Math.max(16, Math.round(h * rows / total));
+    const th = Math.max(sc(16), Math.round(h * rows / total));
     const ty = y + Math.round((h - th) * scroll / (total - rows));
-    gr.FillSolidRect(x, y, 4, h, C.track);
-    gr.FillSolidRect(x, ty, 4, th, accent());
+    gr.FillSolidRect(x, y, sc(4), h, C.track);
+    gr.FillSolidRect(x, ty, sc(4), th, accent());
 }
 
 let sideBtns = [];
@@ -1915,8 +1915,8 @@ function drawCheck(gr, x, y, on) {
         gr.FillSolidRect(x, y, sc(16), sc(16), accent());
         const w = contrastOn(accent());
         const u = v => Math.round(v * SC);
-        gr.DrawLine(x + u(3), y + u(8), x + u(6), y + u(12), 2, w);
-        gr.DrawLine(x + u(6), y + u(12), x + u(13), y + u(3), 2, w);
+        gr.DrawLine(x + u(3), y + u(8), x + u(6), y + u(12), sc(2), w);
+        gr.DrawLine(x + u(6), y + u(12), x + u(13), y + u(3), sc(2), w);
     } else gr.DrawRect(x, y, sc(16) - 1, sc(16) - 1, 1, C.dim);
 }
 function drawSidebar(gr, c, label, items) {
@@ -1930,62 +1930,62 @@ function drawSidebar(gr, c, label, items) {
     items.forEach((it, i) => {
         const h = sc(30);
         sideBtns.push({ t: it.t, fn: it.fn, check: it.check, segs: it.segs, btns: it.btns, input: it.input, pname: it.pname, f: it.f, dis: it.dis, y: oy, h, i });
-        oy += h + 1;
+        oy += h + sc(1);
     });
     for (const s of sideBtns) {
         const hov = sideHover === s;
         const sDis = s.dis && s.dis();
         if (hov && !s.segs && !sDis) gr.FillSolidRect(c.x, s.y, SIDE_W, s.h, C.rowHover);
         if (s.btns) { // text buttons in one row, like other sidebar items
-            const bw = (SIDE_W - 20 - 8) / s.btns.length;
+            const bw = (SIDE_W - sc(20) - sc(8)) / s.btns.length;
             s.btnXs = []; s.btnWs = [];
             s.btns.forEach((g, gi) => {
-                const bx = c.x + 10 + gi * (bw + 4);
-                const hov2 = mX >= bx && mX < bx + bw && mY >= s.y && mY < s.y + 30;
+                const bx = c.x + sc(10) + gi * (bw + sc(4));
+                const hov2 = mX >= bx && mX < bx + bw && mY >= s.y && mY < s.y + sc(30);
                 const dis = g.dis && g.dis();
                 gr.GdiDrawText(g.t, F.ui, dis ? C.track : (hov2 ? C.fg : C.dim),
-                    bx, s.y, bw, 30, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+                    bx, s.y, bw, sc(30), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
                 s.btnXs.push(bx); s.btnWs.push(bw);
             });
         }
         if (!s.input && !s.btns && !s.pname)
-            gr.GdiDrawText(s.t, s.f || F.ui, sDis ? C.track : (hov ? C.fg : C.dim), c.x + 10, s.y,
-                SIDE_W - (s.check !== undefined ? 46 : 16), 30,
+            gr.GdiDrawText(s.t, s.f || F.ui, sDis ? C.track : (hov ? C.fg : C.dim), c.x + sc(10), s.y,
+                SIDE_W - (s.check !== undefined ? sc(46) : sc(16)), sc(30),
                 DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
-        if (s.check !== undefined) drawCheck(gr, c.x + SIDE_W - 28, s.y + 7, !!s.check());
+        if (s.check !== undefined) drawCheck(gr, c.x + SIDE_W - sc(28), s.y + sc(7), !!s.check());
         if (s.segs) { // segments share the label row, packed by text width
-            let lx = c.x + 10 + gr.CalcTextWidth(s.t, s.f || F.ui, true) + 6;
+            let lx = c.x + sc(10) + gr.CalcTextWidth(s.t, s.f || F.ui, true) + sc(6);
             s.segXs = []; s.segWs = [];
             s.segs.forEach(g => {
-                const gw = gr.CalcTextWidth(g.t, F.ui, true) + 12;
+                const gw = gr.CalcTextWidth(g.t, F.ui, true) + sc(12);
                 const on = plman.PlaybackOrder === g.v;
-                gr.GdiDrawText(g.t, F.ui, on ? accent() : C.dim, lx, s.y + 5, gw - 3, 20,
+                gr.GdiDrawText(g.t, F.ui, on ? accent() : C.dim, lx, s.y + sc(5), gw - sc(3), sc(20),
                     DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-                if (on) gr.FillSolidRect(lx + 2, s.y + 26, gw - 7, 2, accent());
+                if (on) gr.FillSolidRect(lx + sc(2), s.y + sc(26), gw - sc(7), sc(2), accent());
                 s.segXs.push(lx); s.segWs.push(gw);
                 lx += gw;
             });
-            s.segY = s.y; s.segH = 30;
+            s.segY = s.y; s.segH = sc(30);
         }
         if (s.input) {
-            const bx = c.x, by = s.y + 3, bw = SIDE_W, bh = 24;
-            s.fieldX = bx + 6;
-            gr.FillRoundRect(bx, by, bw, bh, 2, 2, C.bg);
-            const tx = s.fieldX, tw_ = bw - 28;
+            const bx = c.x, by = s.y + sc(3), bw = SIDE_W, bh = sc(24);
+            s.fieldX = bx + sc(6);
+            gr.FillRoundRect(bx, by, bw, bh, sc(2), sc(2), C.bg);
+            const tx = s.fieldX, tw_ = bw - sc(28);
             drawFieldText(gr, fSearch, rdQuery, tx, by, tw_, bh,
                 view !== 'playlist' || !pnFocus, L('radio.find'));
-            s.iconX = bx + bw - 19;
-            drawIcon(gr, 'search', s.iconX, by + 4, 16, 16, rdQuery ? accent() : C.dim, FICON.small);
+            s.iconX = bx + bw - sc(19);
+            drawIcon(gr, 'search', s.iconX, by + sc(4), sc(16), sc(16), rdQuery ? accent() : C.dim, FICON.small);
         }
         if (s.pname) { // editable playlist name; chevron opens the source menu
-            const bx = c.x, by = s.y + 3, bw = SIDE_W, bh = 24;
-            s.fieldX = bx + 6;
-            gr.FillRoundRect(bx, by, bw, bh, 2, 2, C.bg);
+            const bx = c.x, by = s.y + sc(3), bw = SIDE_W, bh = sc(24);
+            s.fieldX = bx + sc(6);
+            gr.FillRoundRect(bx, by, bw, bh, sc(2), sc(2), C.bg);
             const nm = plSrc === 'lib' ? 'Library'
                 : plman.ActivePlaylist >= 0 ? plman.GetPlaylistName(plman.ActivePlaylist) : '?';
-            drawFieldText(gr, fName, pnFocus ? fName.q : nm, s.fieldX, by, bw - 30, bh, pnFocus);
-            s.iconX = bx + bw - 19;
-            drawIcon(gr, 'chev', s.iconX, by + 4, 16, 16,
+            drawFieldText(gr, fName, pnFocus ? fName.q : nm, s.fieldX, by, bw - sc(30), bh, pnFocus);
+            s.iconX = bx + bw - sc(19);
+            drawIcon(gr, 'chev', s.iconX, by + sc(4), sc(16), sc(16),
                 sideHover === s ? accent() : C.dim, FICON.small);
         }
     }
@@ -2077,9 +2077,9 @@ function drawFieldText(gr, f, q, tx, by, tw_, bh, editing, placeholder) {
     if (r) {
         const w0 = gr.CalcTextWidth(f.q.slice(0, r[0]), F.small);
         const w1 = Math.min(gr.CalcTextWidth(f.q.slice(0, r[1]), F.small), tw_);
-        gr.FillSolidRect(tx + w0, by + 4, w1 - w0, bh - 8, accent());
+        gr.FillSolidRect(tx + w0, by + sc(4), w1 - w0, bh - sc(8), accent());
         if (r[0])
-            gr.GdiDrawText(f.q.slice(0, r[0]), F.small, C.fg, tx, by, w0 + 2, bh,
+            gr.GdiDrawText(f.q.slice(0, r[0]), F.small, C.fg, tx, by, w0 + sc(2), bh,
                 DT_LEFT | DT_VCENTER | DT_SINGLELINE);
         gr.GdiDrawText(f.q.slice(r[0], r[1]), F.small, contrastOn(accent()),
             tx + w0, by, tw_ - w0, bh, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
@@ -2090,8 +2090,8 @@ function drawFieldText(gr, f, q, tx, by, tw_, bh, editing, placeholder) {
         gr.GdiDrawText(q || placeholder || '', F.small, q ? C.fg : C.dim,
             tx, by, tw_, bh, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
     if (editing && f.q) {
-        const tw = Math.min(gr.CalcTextWidth(f.q.slice(0, f.caret), F.small), tw_ - 4);
-        gr.FillSolidRect(tx + tw + 1, by + 5, 1, bh - 10, accent());
+        const tw = Math.min(gr.CalcTextWidth(f.q.slice(0, f.caret), F.small), tw_ - sc(4));
+        gr.FillSolidRect(tx + tw + 1, by + sc(5), 1, bh - sc(10), accent());
     }
 }
 let dirList = [], dirState = ''; // '', 'loading', 'ok', 'error'
@@ -2204,10 +2204,10 @@ function drawRadio(gr, c) {
         if (!dirGenres) {
             if (dirGenresState === 'error') {
                 rdHits.push({ y0: y, y1: y + ROW_H, kind: 'genreretry' });
-                gr.GdiDrawText(L('radio.tagsError'), F.ui, accent(), lx + 12, y, lw - 24, ROW_H,
+                gr.GdiDrawText(L('radio.tagsError'), F.ui, accent(), lx + sc(12), y, lw - sc(24), ROW_H,
                     DT_LEFT | DT_VCENTER | DT_SINGLELINE);
             } else {
-                gr.GdiDrawText(L('radio.tagsLoading'), F.ui, C.dim, lx + 12, y, lw, ROW_H,
+                gr.GdiDrawText(L('radio.tagsLoading'), F.ui, C.dim, lx + sc(12), y, lw, ROW_H,
                     DT_LEFT | DT_VCENTER | DT_SINGLELINE);
             }
             return;
@@ -2219,9 +2219,9 @@ function drawRadio(gr, c) {
             const hov = plMouseY >= ry && plMouseY < ry + ROW_H;
             if (hov) gr.FillSolidRect(lx, ry, lw, ROW_H, C.rowHover);
             gr.GdiDrawText(gl[i], F.ui, hov ? C.fg : C.dim,
-                lx + 12, ry, lw - 24, ROW_H, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+                lx + sc(12), ry, lw - sc(24), ROW_H, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
         }
-        if (gl.length > rows) drawScrollBar(gr, lx + lw - 4, c.y, c.h, gl.length, rows, rdScroll);
+        if (gl.length > rows) drawScrollBar(gr, lx + lw - sc(4), c.y, c.h, gl.length, rows, rdScroll);
         return;
     }
     if (dirGenre === 'fav') {
@@ -2231,19 +2231,19 @@ function drawRadio(gr, c) {
             y = drawStationRow(gr, favList[i], y, lx, lw, npPath, 'favdir', i);
         if (!favList.length)
             gr.GdiDrawText('no favorites yet - click + on a station', F.ui, C.dim,
-                lx, y + 8, lw, ROW_H, DT_CENTER | DT_SINGLELINE);
+                lx, y + sc(8), lw, ROW_H, DT_CENTER | DT_SINGLELINE);
         if (favList.length > rows)
-            drawScrollBar(gr, lx + lw - 4, c.y, c.h, favList.length, rows, rdScroll);
+            drawScrollBar(gr, lx + lw - sc(4), c.y, c.h, favList.length, rows, rdScroll);
         return;
     }
     // station list — nav lives on the sidebar now
     if (dirState === 'loading') {
-        gr.GdiDrawText('loading...', F.ui, C.dim, lx + 12, y, lw, ROW_H,
+        gr.GdiDrawText('loading...', F.ui, C.dim, lx + sc(12), y, lw, ROW_H,
             DT_LEFT | DT_VCENTER | DT_SINGLELINE);
         return;
     }
     if (dirState === 'error') {
-        gr.GdiDrawText('fetch failed - check network', F.ui, C.dim, lx + 12, y, lw, ROW_H,
+        gr.GdiDrawText('fetch failed - check network', F.ui, C.dim, lx + sc(12), y, lw, ROW_H,
             DT_LEFT | DT_VCENTER | DT_SINGLELINE);
         return;
     }
@@ -2251,22 +2251,22 @@ function drawRadio(gr, c) {
     for (let i = rdScroll; i < dirList.length && i < rdScroll + rows; i++)
         y = drawStationRow(gr, dirList[i], y, lx, lw, npPath, 'dir', i);
     if (dirList.length > rows)
-        drawScrollBar(gr, lx + lw - 4, c.y, c.h, dirList.length, rows, rdScroll);
+        drawScrollBar(gr, lx + lw - sc(4), c.y, c.h, dirList.length, rows, rdScroll);
 }
 function drawStationRow(gr, s, ry, lx, lw, npPath, kind, i) {
-    const fx = lx + lw - 26;
+    const fx = lx + lw - sc(26);
     rdHits.push({ y0: ry, y1: ry + ROW_H, i, kind, fx });
     const playing = npPath === s.u;
     const sel = i === rdSel;
     const hov = plMouseY >= ry && plMouseY < ry + ROW_H;
     gr.FillSolidRect(lx, ry, lw, ROW_H, playing ? C.rowPlay : (sel ? C.rowSel : (hov ? C.rowHover : C.bg)));
-    if (playing || sel) gr.FillSolidRect(lx, ry, 3, ROW_H, accent());
-    gr.GdiDrawText(s.n, F.ui, playing ? C.fg : C.dim, lx + 12, ry, lw - 140, ROW_H,
+    if (playing || sel) gr.FillSolidRect(lx, ry, sc(3), ROW_H, accent());
+    gr.GdiDrawText(s.n, F.ui, playing ? C.fg : C.dim, lx + sc(12), ry, lw - sc(140), ROW_H,
         DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
     const meta = (s.c ? s.c + '  ' : '') + s.b;
-    gr.GdiDrawText(meta, F.small, C.dim, lx + lw - 120, ry, 90, ROW_H,
+    gr.GdiDrawText(meta, F.small, C.dim, lx + lw - sc(120), ry, sc(90), ROW_H,
         DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
-    drawHeart(gr, fx + 3, ry + (ROW_H - 14) / 2, 14, isFav(s.u) ? accent() : C.dim, isFav(s.u));
+    drawHeart(gr, fx + sc(3), ry + (ROW_H - sc(14)) / 2, sc(14), isFav(s.u) ? accent() : C.dim, isFav(s.u));
     return ry + ROW_H;
 }
 
@@ -2322,11 +2322,11 @@ function eqGeomGet() {
     // WMP-style: thin stacked segments per band, full-width columns right of
     // a dB-scale gutter; slider zone ~38% of view height (>=1/4 even fullscreen)
     const a = eqArea();
-    const x0 = a.x + 36, right = a.x + a.w - 6;
+    const x0 = a.x + sc(36), right = a.x + a.w - sc(6);
     const pitch = (right - x0) / EQ_BANDS;
-    const colW = Math.max(8, pitch * 0.78);
+    const colW = Math.max(sc(8), pitch * 0.78);
     const colH = Math.round(a.h * 0.40);
-    const below = pitch < 26 ? 52 : 26;        // freq labels: 1 or 2 rows
+    const below = pitch < sc(26) ? sc(52) : sc(26);        // freq labels: 1 or 2 rows
     // block centered, then nudged down ~30% of the label block height - the
     // label rows below pull the visual center lower than the math center
     const segTop = a.y + Math.round((a.h - colH - below) / 2 + below * 0.3);
@@ -2336,7 +2336,7 @@ function eqBandAt(x, y) {
     const { x0, pitch, segTop, bottom } = eqGeomGet();
     for (let i = 0; i < EQ_BANDS; i++) {
         const bx = x0 + i * pitch;
-        if (x >= bx && x < bx + pitch && y >= segTop - 10 && y <= bottom + 18) return i;
+        if (x >= bx && x < bx + pitch && y >= segTop - sc(10) && y <= bottom + sc(18)) return i;
     }
     return -1;
 }
@@ -2517,16 +2517,16 @@ function eqBtnAt(x, y) {
 }
 function drawEqSide(gr, c) {
     gr.FillSolidRect(c.x, c.y, SIDE_W, c.h, C.side);
-    gr.GdiDrawText('Equalizer', F.big, C.fg, c.x + 10, c.y + 4, SIDE_W - 16, 30,
+    gr.GdiDrawText('Equalizer', F.big, C.fg, c.x + sc(10), c.y + sc(4), SIDE_W - sc(16), sc(30),
         DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     eqRects = [];
-    let y = c.y + 50;
+    let y = c.y + sc(50);
     const row = (t, fn, check) => {
         eqRects.push({ x: c.x + sc(6), y, w: SIDE_W - sc(12), h: sc(28), fn });
-        gr.GdiDrawText(t, F.ui, C.dim, c.x + 12, y, SIDE_W - 52, 28,
+        gr.GdiDrawText(t, F.ui, C.dim, c.x + sc(12), y, SIDE_W - sc(52), sc(28),
             DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
-        if (check !== undefined) drawCheck(gr, c.x + SIDE_W - 28, y + 6, check());
-        y += 32;
+        if (check !== undefined) drawCheck(gr, c.x + SIDE_W - sc(28), y + sc(6), check());
+        y += sc(32);
     };
     row('Enabled', () => { eqEnabled = !eqEnabled; window.SetProperty('ex3.eqOn', eqEnabled ? 1 : 0); eqApply(); window.Repaint(); },
         () => eqEnabled);
@@ -2537,17 +2537,17 @@ function drawEqSide(gr, c) {
     // preset mode tab bar: Fixed | Load | Save
     const modeCol = eqMode === 'LOAD' ? accent() : eqMode === 'SAVE' ? RGB(200, 70, 70) : C.fg;
     const tabs = [['Fixed', 'FIXED'], ['Load', 'LOAD'], ['Save', 'SAVE']];
-    const tw = (SIDE_W - 12) / 3;
+    const tw = (SIDE_W - sc(12)) / 3;
     for (let i = 0; i < 3; i++) {
-        const tx = c.x + 6 + i * tw;
+        const tx = c.x + sc(6) + i * tw;
         eqRects.push({ x: tx, y, w: tw, h: sc(26),
             fn: () => { eqMode = tabs[i][1]; window.SetProperty('ex3.eqMode', eqMode); window.Repaint(); } });
         const on = eqMode === tabs[i][1];
-        gr.GdiDrawText(tabs[i][0], F.small, on ? modeCol : C.dim, tx, y, tw, 22,
+        gr.GdiDrawText(tabs[i][0], F.small, on ? modeCol : C.dim, tx, y, tw, sc(22),
             DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-        if (on) gr.FillSolidRect(tx + 2, y + 23, tw - 4, 2, modeCol);
+        if (on) gr.FillSolidRect(tx + sc(2), y + sc(23), tw - sc(4), sc(2), modeCol);
     }
-    y += 34;
+    y += sc(34);
     // slots 1..7 — color depends on mode
     for (let i = 0; i < 7; i++) {
         const r = { x: c.x + sc(8) + i * sc(23), y, w: sc(20), h: sc(24), fn: () => eqPresetLetter(i) };
@@ -2573,18 +2573,18 @@ function drawEq(gr, c) {
           remPad = Math.floor((segPitch + g.colH - ROWS * segPitch - segH) / 2);
     // dB scale (real fb2k range ±20): hairlines + labels in a slim left
     // gutter - flush-left columns made overlay chips unreadable
-    const gw = g.x0 - g.a.x - 6;
-    gr.FillSolidRect(g.x0, g.segTop, g.right - g.x0, 1, RGB(70, 70, 70));
-    gr.FillSolidRect(g.x0, g.bottom, g.right - g.x0, 1, RGB(70, 70, 70));
-    gr.GdiDrawText('+20', F.eq, C.dim, g.a.x, g.segTop - 7, gw, 14,
+    const gw = g.x0 - g.a.x - sc(6);
+    gr.FillSolidRect(g.x0, g.segTop, g.right - g.x0, sc(1), RGB(70, 70, 70));
+    gr.FillSolidRect(g.x0, g.bottom, g.right - g.x0, sc(1), RGB(70, 70, 70));
+    gr.GdiDrawText('+20', F.eq, C.dim, g.a.x, g.segTop - sc(7), gw, sc(14),
         DT_RIGHT | DT_SINGLELINE);
-    gr.GdiDrawText('-20', F.eq, C.dim, g.a.x, g.bottom - 7, gw, 14,
+    gr.GdiDrawText('-20', F.eq, C.dim, g.a.x, g.bottom - sc(7), gw, sc(14),
         DT_RIGHT | DT_SINGLELINE);
     gr.GdiDrawText(L('eq.db'), F.eqB, C.dim, g.a.x,
-        (g.segTop + g.bottom) / 2 - 8, gw, 16, DT_RIGHT | DT_SINGLELINE);
+        (g.segTop + g.bottom) / 2 - sc(8), gw, sc(16), DT_RIGHT | DT_SINGLELINE);
     // freq labels: two staggered rows when a single row can't fit the text -
     // every band keeps its label; on very narrow pitch, halve again per row
-    const labW = gr.CalcTextWidth('14k', F.eq, true) + 8;
+    const labW = gr.CalcTextWidth('14k', F.eq, true) + sc(8);
     const twoRow = g.pitch < labW, thin = g.pitch * 2 < labW;
     for (let i = 0; i < EQ_BANDS; i++) {
         const cx = g.x0 + i * g.pitch, w = g.colW;
@@ -2595,28 +2595,28 @@ function drawEq(gr, c) {
             gr.FillSolidRect(cx, dy, w, segH, r < filled ? bandCol : dimCol);
         }
         if (thin && i % 4 > 1) continue;
-        const tw = gr.CalcTextWidth(EQ_FREQS[i], F.eq, true) + 4;
-        const ry = g.bottom + 8 + (twoRow && i % 2 ? 14 : 0);
+        const tw = gr.CalcTextWidth(EQ_FREQS[i], F.eq, true) + sc(4);
+        const ry = g.bottom + sc(8) + (twoRow && i % 2 ? sc(14) : 0);
         gr.GdiDrawText(EQ_FREQS[i], F.eq, C.dim,
-            cx + g.colW / 2 - tw / 2, ry, tw, 14, DT_CENTER | DT_SINGLELINE);
-        eqLabRects.push({ x: cx + g.colW / 2 - tw / 2, y: ry, w: tw, h: 14, i });
+            cx + g.colW / 2 - tw / 2, ry, tw, sc(14), DT_CENTER | DT_SINGLELINE);
+        eqLabRects.push({ x: cx + g.colW / 2 - tw / 2, y: ry, w: tw, h: sc(14), i });
     }
     gr.GdiDrawText(L('eq.hz'), F.eqB, C.dim, g.a.x,
-        g.bottom + (twoRow ? 44 : 30), g.a.w, 16, DT_CENTER | DT_SINGLELINE);
+        g.bottom + (twoRow ? sc(44) : sc(30)), g.a.w, sc(16), DT_CENTER | DT_SINGLELINE);
     if (eqSpline && eqEnabled) {
         let px = null, firstY = 0, lastY = 0, firstX = 0, lastX = 0;
         for (let i = 0; i < EQ_BANDS; i++) {
             const cx = g.x0 + i * g.pitch + g.colW / 2;
             const yy = g.bottom - (eqVals[i] + EQ_MAX) / (2 * EQ_MAX) * g.colH;
-            if (px) gr.DrawLine(px.x, px.y, cx, yy, 3, RGB(255, 255, 255));
+            if (px) gr.DrawLine(px.x, px.y, cx, yy, sc(3), RGB(255, 255, 255));
             else { firstX = cx; firstY = yy; }
             px = { x: cx, y: yy }; lastX = cx; lastY = yy;
         }
         // continue flat from the zone edges to the first/last band center
         if (firstX > g.x0)
-            gr.DrawLine(g.x0, firstY, firstX, firstY, 3, RGB(255, 255, 255));
+            gr.DrawLine(g.x0, firstY, firstX, firstY, sc(3), RGB(255, 255, 255));
         if (lastX < g.right)
-            gr.DrawLine(lastX, lastY, g.right, lastY, 3, RGB(255, 255, 255));
+            gr.DrawLine(lastX, lastY, g.right, lastY, sc(3), RGB(255, 255, 255));
     }
 }
 
@@ -2631,7 +2631,8 @@ function seekTo(x) {
 function inVol(x, y) {
     if (!HAS_RAIL) return false;
     const s = volRect();
-    return x >= s.x - 6 && x <= s.x + s.w + 6 && y >= s.y - 6 && y <= s.y + s.h + 6;
+    const m = sc(6);
+    return x >= s.x - m && x <= s.x + s.w + m && y >= s.y - m && y <= s.y + s.h + m;
 }
 function playlistIndexAt(y) {
     const c = contentRect();
@@ -2640,16 +2641,16 @@ function playlistIndexAt(y) {
 function bioScrollTo(y) {
     if (!bioBar) return;
     const total = hiBioLines.length, rows = bioBar.rows;
-    const th = Math.max(16, Math.round(bioBar.h * rows / total));
+    const th = Math.max(sc(16), Math.round(bioBar.h * rows / total));
     bioScroll = clamp(Math.round((y - bioBar.y - th / 2) / (bioBar.h - th) * (total - rows)),
         0, Math.max(0, total - rows));
     window.Repaint();
 }
 function plScrollTo(y) {
     const c = contentRect();
-    const bh = c.h - 20, rows = Math.max(1, Math.floor(bh / ROW_H)),
+    const bh = c.h - sc(20), rows = Math.max(1, Math.floor(bh / ROW_H)),
         total = libMode ? libList.length : plTotal();
-    const th = Math.max(16, Math.round(bh * rows / total));
+    const th = Math.max(sc(16), Math.round(bh * rows / total));
     plScroll = clamp(Math.round((y - c.y - th / 2) / (bh - th) * (total - rows)),
         0, Math.max(0, total - rows));
     window.Repaint();
@@ -2664,7 +2665,7 @@ function rdScrollTo(y) {
     const rows = Math.max(1, Math.floor(c.h / ROW_H));
     const total = rdLen();
     const bh = c.h;
-    const th = Math.max(16, Math.round(bh * rows / total));
+    const th = Math.max(sc(16), Math.round(bh * rows / total));
     rdScroll = clamp(Math.round((y - c.y - th / 2) / (bh - th) * (total - rows)),
         0, Math.max(0, total - rows));
     window.Repaint();
@@ -2702,7 +2703,7 @@ function on_mouse_move(x, y) {
         x >= artRect.x && x < artRect.x + artRect.w &&
         y >= artRect.y && y < artRect.y + artRect.h;
     const onGrip = overArt &&
-        x >= artRect.x + artRect.w - 18 && y >= artRect.y + artRect.h - 18;
+        x >= artRect.x + artRect.w - sc(18) && y >= artRect.y + artRect.h - sc(18);
     window.SetCursor(onGrip ? 32642
         : (sb && (sb.input || sb.pname)) ? (sb.iconX !== undefined && x >= sb.iconX ? 32649 : 32513)
         : (view === 'home' && sideSelLineAt(x, y)) ? 32513
@@ -2730,7 +2731,7 @@ function on_mouse_move(x, y) {
         const c = contentRect();
         if (artDrag.mode === 'resize')
             artPos.s = clamp(artDrag.s0 + ((x - artDrag.x0) + (y - artDrag.y0)) / 2,
-                60, Math.min(c.w - HOME_SIDE_W, c.h));
+                sc(60), Math.min(c.w - HOME_SIDE_W, c.h));
         else { artPos.x = x - artDrag.dx; artPos.y = y - artDrag.dy; }
         window.Repaint();
     }
@@ -2740,7 +2741,7 @@ function on_mouse_move(x, y) {
         x > c.x + SIDE_W && y >= c.y && y < c.y + c.h;
     if (plDrag >= 0) {
         const dx = x - plDragPt.x, dy = y - plDragPt.y;
-        if (dx * dx + dy * dy >= 49) {
+        if (dx * dx + dy * dy >= 49 * SC * SC) {
             // >7px: hand off to the OS drag — works inside (via on_drag_*),
             // out to other playlists and to external apps
             const p = plman.ActivePlaylist, sel = plman.GetPlaylistSelectedItems(p);
@@ -2767,7 +2768,7 @@ function on_mouse_lbtn_down(x, y) {
     if (inVol(x, y)) { volDrag = true; fb.Volume = volFromY(y); window.Repaint(); return; }
     if (!HAS_MAIN) return;
     if (view === 'home' && bioBar &&
-        x >= bioBar.x - 4 && x < bioBar.x + 8 && y >= bioBar.y && y < bioBar.y + bioBar.h) {
+        x >= bioBar.x - sc(4) && x < bioBar.x + sc(8) && y >= bioBar.y && y < bioBar.y + bioBar.h) {
         bioScrollDrag = true; bioScrollTo(y); return;
     }
     if (view === 'home' && x < contentRect().x + HOME_SIDE_W) {
@@ -2780,7 +2781,7 @@ function on_mouse_lbtn_down(x, y) {
     if (view === 'home' && artRect &&
         x >= artRect.x && x < artRect.x + artRect.w && y >= artRect.y && y < artRect.y + artRect.h) {
         if (!artPos) artPos = { x: artRect.x, y: artRect.y, s: Math.max(artRect.w, artRect.h) };
-        artDrag = x >= artRect.x + artRect.w - 18 && y >= artRect.y + artRect.h - 18
+        artDrag = x >= artRect.x + artRect.w - sc(18) && y >= artRect.y + artRect.h - sc(18)
             ? { mode: 'resize', s0: artPos.s, x0: x, y0: y }
             : { mode: 'move', dx: x - artRect.x, dy: y - artRect.y };
         return;
@@ -2820,15 +2821,15 @@ function on_mouse_lbtn_down(x, y) {
     if (view === 'radio') {
         const c = contentRect();
         const rrows = Math.max(1, Math.floor(c.h / ROW_H));
-        if (rdLen() > rrows && x >= c.x + c.w - 8 && y >= c.y && y < c.y + c.h) {
+        if (rdLen() > rrows && x >= c.x + c.w - sc(8) && y >= c.y && y < c.y + c.h) {
             rdScrollDrag = true; rdScrollTo(y); return;
         }
     }
     if (view === 'playlist') {
         const c = contentRect();
-        const rows = Math.max(1, Math.floor((c.h - 20) / ROW_H));
+        const rows = Math.max(1, Math.floor((c.h - sc(20)) / ROW_H));
         const plTot = libMode ? libList.length : plTotal();
-        if (plTot > rows && x >= c.x + c.w - 8 && y >= c.y && y < c.y + c.h - 20) {
+        if (plTot > rows && x >= c.x + c.w - sc(8) && y >= c.y && y < c.y + c.h - sc(20)) {
             plScrollDrag = true; plScrollTo(y); return;
         }
         if (!libMode && x > c.x + SIDE_W && y >= c.y && y < c.y + c.h) {
@@ -2898,7 +2899,7 @@ function on_mouse_lbtn_up(x, y) {
         if (sb.btns) {
             for (let i = 0; i < sb.btns.length; i++)
                 if (x >= sb.btnXs[i] && x < sb.btnXs[i] + sb.btnWs[i] &&
-                    y >= sb.y && y < sb.y + 30) {
+                    y >= sb.y && y < sb.y + s.h) {
                     const g = sb.btns[i];
                     if (!(g.dis && g.dis())) g.fn();
                     break;
