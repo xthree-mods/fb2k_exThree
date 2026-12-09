@@ -211,25 +211,11 @@ void OpenHacksCore::OnHookLButtonDown(LPMSG msg)
         const DWORD messagePos = GetMessagePos();
         const POINT pt = {GET_X_LPARAM(messagePos), GET_Y_LPARAM(messagePos)};
 
-        // Check if click is in pseudo-caption area
-        const auto& pseudoCaption = OpenHacksVars::PseudoCaptionSettings.get_value();
-        Rect rectPseudoCaption = pseudoCaption.ToRect(mMainWindow);
-        if (rectPseudoCaption.IsPointIn(pt))
-        {
-            // Disable drag when maximized or fullscreen
-            if (Utility::IsMaximizedStrict(mMainWindow) || mSavedWindowState.has_value() || Utility::IsFullscreen(mMainWindow))
-            {
-                // Do nothing - disable dragging in maximized/fullscreen state
-                return;
-            }
-            
-            // Normal case: start moving the window
-            SendMessage(mMainWindow, WM_SYSCOMMAND, SC_MOVE | HTCAPTION, MAKELPARAM(pt.x, pt.y));
-            msg->message = WM_NULL;
-            return;
-        }
-
-        if (OpenHacksVars::MainWindowFrameStyle == WindowFrameStyleNoBorder)
+        // Edge resize BEFORE the pseudo-caption test: the caption zone starts
+        // at the window's top edge, so testing it first swallowed top-edge
+        // resizes as moves. Not when maximized/fullscreen (no resize there)
+        if (OpenHacksVars::MainWindowFrameStyle == WindowFrameStyleNoBorder &&
+            !mSavedWindowState.has_value() && !Utility::IsMaximizedStrict(mMainWindow))
         {
             // simulate resizing
             const Rect rectForNonSizeing = GetRectForNonSizing();
@@ -249,6 +235,25 @@ void OpenHacksCore::OnHookLButtonDown(LPMSG msg)
                 }
             }
         }
+
+        // Check if click is in pseudo-caption area
+        const auto& pseudoCaption = OpenHacksVars::PseudoCaptionSettings.get_value();
+        Rect rectPseudoCaption = pseudoCaption.ToRect(mMainWindow);
+        if (rectPseudoCaption.IsPointIn(pt))
+        {
+            // Disable drag when maximized or fullscreen
+            if (Utility::IsMaximizedStrict(mMainWindow) || mSavedWindowState.has_value() || Utility::IsFullscreen(mMainWindow))
+            {
+                // Do nothing - disable dragging in maximized/fullscreen state
+                return;
+            }
+            
+            // Normal case: start moving the window
+            SendMessage(mMainWindow, WM_SYSCOMMAND, SC_MOVE | HTCAPTION, MAKELPARAM(pt.x, pt.y));
+            msg->message = WM_NULL;
+            return;
+        }
+
     }
 }
 

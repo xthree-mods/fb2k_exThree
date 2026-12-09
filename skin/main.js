@@ -2679,6 +2679,17 @@ function sidebarBtnAt(x, y) {
     return null;
 }
 
+// top window edge of a borderless window: the mod resizes from here
+// (SM_CYFRAME-thick strip) — show the matching size cursor; panels at
+// the window top only (rail + main), never while maximized
+function topEdgeCursor(x, y) {
+    if (!frameStyle || !(HAS_MAIN || HAS_RAIL) || y >= sc(4)) return 0;
+    // rail never toggles winMaxed itself — ask the mod (state-based since 6e43228)
+    try { if (winMaxed || (UIH && UIH.WindowState >= 2)) return 0; } catch (e) {}
+    if (HAS_RAIL && x < sc(4)) return 32642;                   // NWSE
+    if (HAS_MAIN && x >= window.Width - sc(4)) return 32643;   // NESW
+    return 32645;                                              // NS
+}
 function on_mouse_move(x, y) {
     mX = x; mY = y;
     const b = btnAt(x, y);
@@ -2704,7 +2715,8 @@ function on_mouse_move(x, y) {
         y >= artRect.y && y < artRect.y + artRect.h;
     const onGrip = overArt &&
         x >= artRect.x + artRect.w - sc(18) && y >= artRect.y + artRect.h - sc(18);
-    window.SetCursor(onGrip ? 32642
+    const edge = topEdgeCursor(x, y);
+    window.SetCursor(edge ? edge : onGrip ? 32642
         : (sb && (sb.input || sb.pname)) ? (sb.iconX !== undefined && x >= sb.iconX ? 32649 : 32513)
         : (view === 'home' && sideSelLineAt(x, y)) ? 32513
         : (b || sb || ah || overArt ? 32649 : 32512));
