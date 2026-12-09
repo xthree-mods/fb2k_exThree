@@ -107,11 +107,12 @@ try {
     else UIH = new ActiveXObject('UIHacks');
 } catch (e) { UIH = null; }
 function winState(s) { if (UIH) UIH.WindowState = s; }
-// skin-side truth — DLL rect heuristics are unreliable. Seeded from the DLL
-// once at startup (fb2k may start maximized from persistent state); after
-// that only the skin's own toggle moves it
+// cached maximize state for the max/restore icon. The patched mod reports
+// it from its saved state (not rect heuristics), so re-read it on every
+// toggle and resize — titlebar dbl-click maximizes without the skin knowing
 let winMaxed = false;
-try { winMaxed = !!(UIH && UIH.WindowState === 2); } catch (e) {}
+function winSync() { try { winMaxed = !!(UIH && UIH.WindowState === 2); } catch (e) {} }
+winSync();
 function isMaximized() {
     return winMaxed;
 }
@@ -122,8 +123,9 @@ function winMin() {
 }
 function winMaxToggle() {
     if (!UIH) return;
-    winMaxed = !winMaxed;
-    try { UIH.WindowState = winMaxed ? 2 : 0; } catch (e) {}
+    winSync();
+    try { UIH.WindowState = winMaxed ? 0 : 2; } catch (e) {}
+    winSync();
     window.Repaint();
 }
 function appClose() {
@@ -2684,8 +2686,7 @@ function sidebarBtnAt(x, y) {
 // the window top only (rail + main), never while maximized
 function topEdgeCursor(x, y) {
     if (!frameStyle || !(HAS_MAIN || HAS_RAIL) || y >= sc(4)) return 0;
-    // rail never toggles winMaxed itself — ask the mod (state-based since 6e43228)
-    try { if (winMaxed || (UIH && UIH.WindowState >= 2)) return 0; } catch (e) {}
+    if (winMaxed) return 0;
     if (HAS_RAIL && x < sc(4)) return 32642;                   // NWSE
     if (HAS_MAIN && x >= window.Width - sc(4)) return 32643;   // NESW
     return 32645;                                              // NS
@@ -3318,7 +3319,7 @@ function on_playlist_switch() {
 }
 function on_playlists_changed() { if (HAS_MAIN) { rebuildPlaylist(); window.Repaint(); } }
 function on_metadb_changed() { if (HAS_MAIN) { rebuildPlaylist(); window.Repaint(); } }
-function on_size() { layout(); if (HAS_RAIL) applyCaption(); window.Repaint(); }
+function on_size() { winSync(); layout(); if (HAS_RAIL) applyCaption(); window.Repaint(); }
 
 // delete stale image temp files from previous sessions (locked ones are
 // skipped — they clear on the next start once nothing holds them)

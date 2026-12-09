@@ -228,6 +228,11 @@ void OpenHacksCore::ApplyMainWindowFrameStyle(WindowFrameStyle newStyle)
 void OpenHacksCore::Maximize()
 {
     HWND mainWindow = core_api::get_main_window();
+    // Already custom-maximized: re-running would overwrite the saved normal
+    // placement with the maximized one, and Restore would have nowhere to go
+    // (dbl-click maximize -> skin button sends WindowState=2 again)
+    if (mSavedWindowState.has_value() && !mSavedWindowState->fullscreen)
+        return;
     // Initialize saved state if not already
     if (!mSavedWindowState.has_value())
         mSavedWindowState.emplace();
