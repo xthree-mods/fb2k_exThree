@@ -38,6 +38,7 @@ public:
     void Restore();
     bool IsMaximized();
     bool IsMinimized();
+    bool IsFullscreen();
 
     // Fullscreen operations
     void EnterFullscreen();

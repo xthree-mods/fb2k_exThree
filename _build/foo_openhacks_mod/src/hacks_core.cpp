@@ -263,6 +263,16 @@ bool OpenHacksCore::IsMaximized()
     return mSavedWindowState.has_value() || Utility::IsMaximized(core_api::get_main_window());
 }
 
+// Saved state is the truth: a custom-maximized borderless window equals
+// rcMonitor whenever rcWork == rcMonitor (auto-hide taskbar, taskbar on
+// another display) and the geometric check would call it fullscreen
+bool OpenHacksCore::IsFullscreen()
+{
+    if (mSavedWindowState.has_value())
+        return mSavedWindowState->fullscreen;
+    return Utility::IsFullscreen(core_api::get_main_window());
+}
+
 bool OpenHacksCore::IsMinimized()
 {
     return Utility::IsMinimized(core_api::get_main_window());

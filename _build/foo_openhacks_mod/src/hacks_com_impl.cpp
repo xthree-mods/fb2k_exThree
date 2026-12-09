@@ -43,14 +43,14 @@ STDMETHODIMP OpenHacksCOM::put_StatusBarVisible(VARIANT_BOOL value)
 STDMETHODIMP OpenHacksCOM::get_Fullscreen(VARIANT_BOOL* pValue)
 {
     RETURN_HR_IF(pValue == nullptr, E_POINTER);
-    *pValue = TO_VARIANT_BOOL(Utility::IsFullscreen(core_api::get_main_window()));
+    *pValue = TO_VARIANT_BOOL(OpenHacksCore::Get().IsFullscreen());
     return S_OK;
 }
 
 STDMETHODIMP OpenHacksCOM::put_Fullscreen(VARIANT_BOOL value)
 {
     bool setFullscreen = TO_BOOLEAN(value);
-    bool isFullscreen = Utility::IsFullscreen(core_api::get_main_window());
+    bool isFullscreen = OpenHacksCore::Get().IsFullscreen();
     if (setFullscreen && !isFullscreen)
         OpenHacksCore::Get().EnterFullscreen();
     else if (!setFullscreen && isFullscreen)
@@ -62,7 +62,7 @@ STDMETHODIMP OpenHacksCOM::get_WindowState(LONG* pValue)
 {
     RETURN_HR_IF(pValue == nullptr, E_POINTER);
     HWND mainWindow = core_api::get_main_window();
-    if (Utility::IsFullscreen(mainWindow))
+    if (OpenHacksCore::Get().IsFullscreen())
         *pValue = WindowStateFullscreen;
     else if (OpenHacksCore::Get().IsMaximized())
         *pValue = WindowStateMaximized;
@@ -77,7 +77,7 @@ STDMETHODIMP OpenHacksCOM::put_WindowState(LONG value)
 {
     HWND mainWindow = core_api::get_main_window();
     auto& core = OpenHacksCore::Get();
-    bool isFullscreen = Utility::IsFullscreen(mainWindow);
+    bool isFullscreen = core.IsFullscreen();
     bool isMaximized = core.IsMaximized();
     bool isMinimized = Utility::IsMinimized(mainWindow);
 

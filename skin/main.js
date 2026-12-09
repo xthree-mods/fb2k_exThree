@@ -277,7 +277,7 @@ function drawIcon(gr, id, x, y, w, h, col, font) {
 }
 function drawHeart(gr, x, y, s, col, filled) {
     if (ICON_FONT) {
-        drawIcon(gr, filled ? 'heart' : 'heartO', x - 2, y - 2, s + 4, s + 4, col, FICON.small);
+        drawIcon(gr, filled ? 'heart' : 'heartO', x - sc(2), y - sc(2), s + sc(4), s + sc(4), col, FICON.small);
         return;
     }
     if (filled) {
