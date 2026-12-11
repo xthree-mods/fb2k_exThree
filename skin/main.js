@@ -1452,7 +1452,6 @@ function drawImgBtn(gr, b) {
     let id = b.imgId;
     if (b.id === 'btnPlay' && fb.IsPlaying && !fb.IsPaused) id = 'btnPause';
     if (b.id === 'btnMute' && fb.Volume <= -100) id = 'btnMute_down';
-    if (b.id === 'btnMax' && isMaximized()) id = 'btnRestore';
     const idy = b.id === 'btnMin' ? sc(3) : 0; // min glyph sits low, like real chrome
     drawIcon(gr, id, b.x, b.y + idy, b.w, b.h - idy,
         hov ? contrastOn(hov) : (b.id === 'btnBack' && view === 'home') ? C.track : C.fg,
